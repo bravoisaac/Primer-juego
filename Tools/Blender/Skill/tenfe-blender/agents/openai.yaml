@@ -1,0 +1,6 @@
+interface:
+  display_name: "Ten Fe · Blender"
+  short_description: "Crea y valida arte 3D de Ten Fe para Unity"
+  default_prompt: "Usa $tenfe-blender para modelar, optimizar y revisar el recurso en Blender antes de integrarlo en Unity."
+policy:
+  allow_implicit_invocation: true

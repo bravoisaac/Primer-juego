@@ -8,6 +8,7 @@ namespace TenFe
     public sealed class SaveData
     {
         public int version = 1;
+        public Appearance appearance;
         public int faith, level, checkpoint;
         public bool shortcut, relic, boss;
         public int droppedFaith;
@@ -26,6 +27,7 @@ namespace TenFe
                 var parsed = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
                 if (parsed == null || parsed.version != 1 || parsed.faith < 0 || parsed.droppedFaith < 0 || parsed.level < 0 || parsed.level > 5 ||
                     parsed.checkpoint < 0 || parsed.checkpoint > 1 || !Finite(parsed.dropPosition)) return false;
+                if (parsed.appearance != null && !parsed.appearance.Valid()) parsed.appearance = null;
                 data = parsed; return true;
             }
             catch (Exception e) when (e is IOException || e is ArgumentException || e is UnauthorizedAccessException) { return false; }

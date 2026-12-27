@@ -22,6 +22,7 @@ namespace TenFe
         float timer, gravity, patrolPhase, patrolPause;
         bool heavy, phaseAnnounced;
         int attackCount;
+        float flank, wallSide;
         bool pendingStrike;
         public float MotionSpeed { get; private set; }
         public float WindupDuration { get; private set; } = .8f;
@@ -41,6 +42,7 @@ namespace TenFe
         {
             Health = GetComponent<Health>(); motor = GetComponent<CharacterController>();
             home = transform.position; patrolPhase = home.x; patrolTarget = home; patrolPause = .8f;
+            flank = home.x < 0 ? -1 : 1;
             Health.Died += OnDeath;
         }
         void Update()
@@ -73,7 +75,11 @@ namespace TenFe
                         player.ReceiveHit(boss ? (heavy ? 38 : 27) : elite ? 25 : 18, transform.position);
                     GameAudio.Play(Cue.Swing);
                 }
-                if (timer <= 0) { timer = state == State.Stagger ? .12f : .22f; state = State.Alert; }
+                if (timer <= 0)
+                {
+                    if (state == State.Recover) flank = -flank;
+                    timer = state == State.Stagger ? .12f : .22f; state = State.Alert;
+                }
                 return;
             }
             if (distance < (boss ? 15 : 10) && state == State.Idle && CombatQuery.Clear(transform.position + Vector3.up, player.transform.position + Vector3.up))
@@ -142,6 +148,17 @@ namespace TenFe
             }
             Vector3 movement = destination - transform.position; movement.y = 0;
             movement = movement.magnitude > .2f ? movement.normalized : Vector3.zero;
+            if (state == State.Chase && !boss)
+            {
+                // Bend the approach only in open space. Straighten before planting the feet.
+                float gap = distance - AttackRange;
+                float arc = Mathf.SmoothStep(0, elite ? 18 : 28, (gap - .3f) / 1.6f)
+                    * Mathf.Clamp01((6 - gap) / 2);
+                Vector3 curved = Quaternion.AngleAxis(arc * flank, Vector3.up) * movement;
+                if (arc > 0 && !Physics.SphereCast(transform.position + Vector3.up * .7f,
+                    motor.radius, curved, out _, 1.6f, 1, QueryTriggerInteraction.Ignore))
+                    movement = curved;
+            }
             Move(movement, speed, movement);
             if (transform.position.y < -10) ResetEnemy();
         }
@@ -155,10 +172,15 @@ namespace TenFe
             // Steering and momentum are separate: turn first, then build speed along the new heading.
             if (direction.sqrMagnitude > .01f && Physics.SphereCast(transform.position + Vector3.up * .7f, .35f, direction, out RaycastHit wall, 1.2f, 1 << 0, QueryTriggerInteraction.Ignore))
             {
-                direction = Vector3.ProjectOnPlane(direction, wall.normal); direction.y = 0;
-                direction = direction.sqrMagnitude > .01f ? direction.normalized : Vector3.zero;
+                Vector3 tangent = Vector3.Cross(Vector3.up, wall.normal).normalized;
+                float along = Vector3.Dot(direction, tangent);
+                // Keep the chosen side until clearance, even after passing the target's axis.
+                if (wallSide == 0)
+                    wallSide = Mathf.Abs(along) < .12f ? flank : Mathf.Sign(along);
+                direction = tangent * wallSide;
                 facing = direction;
             }
+            else wallSide = 0;
             if (facing.sqrMagnitude > .001f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(facing), (elite ? 190 : 240) * Time.deltaTime);
             float alignment = direction.sqrMagnitude > .01f ? Mathf.Clamp01(Vector3.Dot(transform.forward, direction)) : 0;
@@ -191,6 +213,7 @@ namespace TenFe
         public void ResetEnemy()
         {
             AnimationResetVersion++;
+            flank = home.x < 0 ? -1 : 1; wallSide = 0;
             motor.enabled = false; transform.position = home; transform.rotation = Quaternion.identity;
             motor.enabled = true; Health.Restore(); state = State.Idle; Engaged = false;
             phaseAnnounced = false; attackCount = 0; gravity = 0; pendingStrike = false; MotionSpeed = 0;

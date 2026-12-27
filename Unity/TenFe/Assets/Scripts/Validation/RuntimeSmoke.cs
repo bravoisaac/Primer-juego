@@ -43,6 +43,16 @@ namespace TenFe
             Check(game != null && game.Ready && game.TestMode, "Scene boot and isolated test session");
             if (game == null || !game.Ready) { Finish(); yield break; }
             var player = game.Player;
+            var relics = FindFirstObjectByType<EclipseRelic>();
+            Check(relics && relics.Ready && relics.GetComponentsInChildren<LODGroup>().Length==2 &&
+                relics.GetComponentsInChildren<Collider>().Length==4, "Eclipse scale, shared palette, LODs and collision");
+            if (relics && relics.Ready)
+            {
+                var samples = new float[90];
+                for (int i=0;i<samples.Length;i++) { yield return null; samples[i]=Time.unscaledDeltaTime*1000; }
+                Array.Sort(samples);
+                Debug.Log($"Eclipse spawn frame ms median={samples[45]:F2} p95={samples[85]:F2} {Screen.width}x{Screen.height}");
+            }
             yield return new WaitForSeconds(.5f);
             Check(player.Health.Current == 100 && player.Energy.Current == 100 && player.Flasks == 3, "Player spawn resources");
             var controller = player.GetComponent<CharacterController>();
@@ -178,6 +188,35 @@ namespace TenFe
             yield return ResponsivenessChecks.Run(game, Check);
             yield return EnemyAnimationChecks.Run(game, Check, CaptureEnemy);
             yield return ValidateHud(game);
+            game.SetPaused(true);
+            var previousAppearance=game.Progress.appearance;
+            game.Creator.Begin();
+            yield return new WaitForEndOfFrame();
+            game.Creator.Cancel();
+            Check(!game.Creator.Open && game.Progress.appearance==previousAppearance,"Appearance cancel leaves saved character untouched");
+            var look=new Appearance();
+            var source=look.Copy();
+            look.MixFrom(source,1,100,50);
+            Check(look.values[0]==37 && look.values[6]==41 && look.values[12]==source.values[12],"Independent face and body blending preserves style");
+            look.MixFrom(source,1,0,0);
+            Check(look.values[0]==50 && look.values[6]==50,"Zero blend restores base proportions");
+            look.values[0]=101;
+            Check(!look.Valid(),"Reject out-of-range facial settings");
+            look.values[0]=100;
+            var restored=JsonUtility.FromJson<Appearance>(JsonUtility.ToJson(look));
+            Check(restored.Valid() && restored.values[0]==100,"Character settings round trip");
+            using(var study=new PilgrimModel())
+            {
+                study.Set(look);
+                var before=study.mesh.vertices;
+                look.values[0]=0;
+                study.Set(look);
+                var after=study.mesh.vertices;
+                float delta=0;
+                for(int i=0;i<before.Length;i++) delta=Mathf.Max(delta,(before[i]-after[i]).magnitude);
+                Check(delta>.01f && study.mesh.triangles.Length<=180000,"Jaw deforms without exceeding the character budget");
+            }
+            game.SetPaused(false);
             Finish();
         }
         IEnumerator ValidateHud(GameSession game)
@@ -327,6 +366,7 @@ namespace TenFe
                 "Enemy observes before approaching instead of instantly running");
             bool limitedTurns = true, limitedAcceleration = true, ran = false, slowed = false;
             float previousSpeed = enemy.MotionSpeed;
+            float lateral = 0;
             Quaternion previousRotation = enemy.transform.rotation;
             float deadline = Time.time + 7;
             while (!enemy.Telegraphing && Time.time < deadline)
@@ -335,12 +375,14 @@ namespace TenFe
                 limitedTurns &= Quaternion.Angle(previousRotation, enemy.transform.rotation) <= 240 * Time.deltaTime + .2f;
                 limitedAcceleration &= enemy.MotionSpeed - previousSpeed <= 6 * Time.deltaTime + .15f;
                 ran |= enemy.animatedVisual.Playing == "Run";
+                lateral = Mathf.Max(lateral, Mathf.Abs(enemy.transform.position.x - origin.x));
                 slowed |= ran && enemy.animatedVisual.Playing == "Walk";
                 previousRotation = enemy.transform.rotation; previousSpeed = enemy.MotionSpeed;
             }
             Check(limitedTurns, "Turning and attack preparation never snap toward the player");
             Check(limitedAcceleration && ran, "Pursuit builds speed gradually and reaches a run");
             Check(slowed, "Enemy changes from running to walking near melee range");
+            Check(lateral > .14f && lateral < 1.6f, "Guard approaches on a bounded arc before attacking");
             Check(enemy.Telegraphing && enemy.MotionSpeed < .12f, "Enemy plants its feet before announcing a strike");
             Vector3 planted = enemy.transform.position;
             Quaternion committed = enemy.transform.rotation;

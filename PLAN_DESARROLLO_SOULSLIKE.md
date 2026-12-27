@@ -33,6 +33,9 @@ Quedan fuera sin autorización explícita: mundo abierto, multijugador, contenid
 
 ### Fase 0. Visión y entorno
 
+- [x] Preparar Blender 5.2.2, uv y MCP local para desarrollo, respaldar configuración y verificar escritura y lectura de una escena temporal.
+- [x] Incorporar guía de arte, instrucciones permanentes y skill tenfe-blender validada.
+
 - [x] Cambiar el motor a Unity por petición del usuario y conservar el trabajo anterior.
 - [x] Verificar Unity 6000.3.26f1 instalado y soporte de compilación Windows.
 - [x] Escribir una visión inicial que mantenga la temática de dioses.
@@ -56,6 +59,9 @@ Quedan fuera sin autorización explícita: mundo abierto, multijugador, contenid
 - [ ] Añadir mando y controles reasignables.
 
 ### Fase 2. Enemigos y jefe
+
+- [x] Programar aproximación en curva alterna para guardianes y elección de lado ante obstáculos frontales.
+- [ ] Validar en juego el arco, los desvíos frontales y el regreso por esquinas.
 
 - [x] Crear custodio, paladín resistente y Aster con atributos diferenciados.
 - [x] Implementar patrulla, percepción con línea de visión, persecución, anticipación, ataque, recuperación y regreso.
@@ -83,6 +89,23 @@ Quedan fuera sin autorización explícita: mundo abierto, multijugador, contenid
 - [ ] Añadir inventario y equipo cuando el combate base esté validado.
 
 ### Fase 4. Zona y presentación
+
+- [x] Añadir mezcla independiente de rostro y cuerpo, retratos, comparación, tres luces y sombreado por peinado al editor local. Conservar perfiles de 19 valores.
+
+- [x] Refinar caras, cabello, prendas e iluminación de los tres arquetipos de la Forja. Revisar doce vistas en el navegador y validar los controles y perfiles JSON.
+
+- [x] Crear Forja del peregrino, personalizador 3D local con nombre, 19 ajustes, tres arquetipos, cámara, deshacer y perfiles JSON. Probar la versión de navegador.
+- [x] Conectar una interfaz de pausa y apariencia opcional al código de Unity. Conservar el jugador original mientras no se confirme una apariencia.
+- [ ] Validar en Unity la vista previa, el shader, las partidas previas, la importación y los cinco puntos de articulación en movimiento y combate.
+
+- [x] Crear y revisar en Blender la base de forma del protagonista en pose A, independiente de Unity y sin equipo ni diseño final.
+
+- [x] Crear el relicario Eclipse con materiales PBR, UV, tres LOD y cuatro renders revisados. Añadir FBX y código de integración con colisión simplificada en el primer altar.
+- [x] Verificar reimportación en Blender, topología, medidas, materiales, generación por perfil, Geometry Nodes, instancias, texturas y reducción.
+- [ ] Verificar importación real del relicario en Unity, LOD, materiales, colisión, tránsito y rendimiento en el ejecutable.
+
+- [x] Implementar mantos plegados con bordado, juntas de piedra y gradación de sombras y luces.
+- [ ] Revisar los materiales y los mantos en capturas de Windows tras reactivar Unity.
 
 - [x] Construir una escena editable con santuario, patio, templo y eclipse.
 - [x] Conectar ruta principal, camino lateral, palanca de atajo y reliquia de Nerea.
@@ -116,6 +139,8 @@ No se considera terminada la demo ni las fases de pulido mientras falte revisió
 
 ## Orden de trabajo siguiente
 
+Requisito actual (2026-12-27) — Reactivar la licencia de Unity y ejecutar `Unity/TenFe/Validar.ps1` antes de la revisión manual.
+
 1. Revisar manualmente las nuevas animaciones de guardianes y Aster: apoyo/avance de pies, lectura de golpes, reacciones, muerte y reinicio al descansar; recorrer también el claustro ampliado.
 2. Jugar el recorrido con el usuario y ajustar cámara, velocidades, alcance y energía.
 3. Aprobar identidad visual y panteón.
@@ -125,7 +150,19 @@ No se considera terminada la demo ni las fases de pulido mientras falte revisió
 
 ## Mapa dinámico
 
-- Objetivo actual: mejorar las animaciones de los enemigos por petición del usuario: zancadas con fases de apoyo/avance, golpes con preparación y recuperación continuas, reacciones y caída; mantener sincronía con el daño y animar el ataque de Aster. Mapa ampliado conservado: 1.800 m² de plataforma adicional (+85 % nominal).
+- Forja 03. Tools/Blender/rostros.py calcula oclusión por estilo y coordenadas de fibra. creator.html incluye retratos, mezcla, luz y comparación con el último guardado. En Unity, PilgrimModel.cs carga los datos ampliados, CreationMenu.cs ofrece mezcla y luz, PilgrimSurface.shader interpreta las fibras y RuntimeSmoke comprueba la mezcla. Capturas en Art3D/Peregrino y respaldo anterior en Forja02.
+
+- Forja, revisión estética. Tools/Blender/rostros.py genera las curvas de pelo, ojos adaptados a la cara, cuello, joyas y marcas. El bit alto de zona identifica piezas superpuestas en creator.html y PilgrimModel.cs. PilgrimSurface.shader recibe el indicador en el alfa de vértice. Vistas en Art3D/Peregrino/Arquetipos.png y Personalizador.png. Respaldo previo en Art3D/Peregrino/Forja01.
+
+- Forja del peregrino. Tools/Blender/rostros.py lee la base v02 sin guardarla, prepara geometría facial, cabello, zonas de color y doce deformaciones. Genera Unity/TenFe/Assets/Resources/TenFe/Pilgrim.bytes y empaqueta Tools/Blender/creator.html en Personalizador.html. Editor offline con WebGL 2. GameHud → CreationMenu → PilgrimModel y PilgrimSurface.shader. SaveData.appearance es opcional. Leer Docs/PERSONALIZADOR.md.
+
+- Protagonista en estudio. Tools/Blender/peregrino_forma.py genera Art3D/Peregrino/v02/Blend/Peregrino.blend y Renders. La primera iteración v01 se conserva. Referencias internas de escala y proporción consultadas visualmente en Art3D/Eclipse/References/Templo.jpg y Assets/Characters/Enemies/Paladin/References/paladin_orthographic_tpose.png. Geometría original. El jugador activo sigue usando ActorVisual.
+
+- Taller 3D (2026-12-27). Ver Docs/BLENDER_3D.md, AGENTS.md y Tools/Blender/Skill/tenfe-blender. Tools/Blender/MCP/BlenderLocal.cmd inicia el complemento en una sesión aparte. Codex se conecta por stdio y el servidor usa 127.0.0.1:19876. Solo desarrollo.
+- Arte. Tools/Blender/forge.py y workshop.py proporcionan las utilidades. eclipse.py genera Art3D/Eclipse a partir de la paleta y referencia del templo. check_forge.py comprueba la copia publicada en Unity/TenFe/Assets/Resources/TenFe/Eclipse.fbx. GameSession.Start llama a EclipseRelic.Install. Dos instancias laterales con materiales compartidos y colisiones. RuntimeSmoke incorpora comprobación y muestra de tiempos.
+
+- Objetivo actual: mejorar gráficos y movimiento en combate. En EnemyBrain los custodios y el paladín alternan el lado de aproximación tras cada ataque y enderezan la marcha al llegar. Todas las IA conservan una tangente al encontrar una pared hasta despejar la ruta. Aster mantiene la aproximación directa. RuntimeSmoke mide el desplazamiento lateral del primer custodio.
+- Presentación actual: ActorVisual.FitCloak crea la tela del jugador y Aster al iniciar con PilgrimBanner.shader. WeatheredStone.shader dibuja losas en superficies horizontales y SanctuaryGrade.shader diferencia sombras frías y luces cálidas. Escena y guardados conservados.
 - Motor: Unity 6000.3.26f1; C#; renderizador integrado.
 - Entrada: `Unity/TenFe/Assets/Scenes/Santuario.unity`; `GameSession.Start` restaura progreso y conecta el ciclo.
 - Flujo: primer altar → patio principal o puente oeste → patio de ceniza/custodio → galería/reliquia de Nerea → puente de regreso → paladín/segundo altar → palanca/atajo este → Aster. Ambos puentes del claustro permiten regreso; la reja del atajo este conserva su palanca.
@@ -147,7 +184,18 @@ No se considera terminada la demo ni las fases de pulido mientras falte revisió
 
 ## Estado actual
 
-- Fase activa: pulido de animaciones solicitado el 2026-11-06; sensación manual, pesos y rendimiento externo pendientes.
+- Forja 03 (2026-12-27). Generación Blender aprobada con 46 508–57 216 triángulos con barba y marcas. Chromium con SwiftShader pasó mezcla por región, luces, comparación, deshacer, persistencia, perfiles válidos e inválidos, giro y extremos. Revisadas doce vistas y tamaños de 390 × 844, 1120 × 780 y 1440 × 900. C# compilado por Roslyn. Unity sigue bloqueado por licencia 198. Falta validar materiales, luces, animación y rendimiento en juego.
+
+- Revisión estética (2026-12-27). Ajustados los tres arquetipos, contorno de mandíbula, párpados, peinados, barba, cuello y motivos del eclipse. Revisadas cuatro vistas por personaje y corregidas la nuca y la transición del cuello. Entre 46 412 y 57 120 triángulos con barba y marcas. Chromium aprobó giro, extremos, persistencia, deshacer e intercambio JSON. Roslyn compiló C#. El sombreado de retrato del navegador es específico de WebGL. Falta comprobar shader y poses en Unity por la licencia.
+
+- Forja del peregrino (2026-12-27). Editor local probado en Chromium con WebGL por software. Revisados rostro, cuerpo, arquetipos, perfil y dorso. Comprobados giro, extremos, historial, persistencia, exportación y lectura de JSON válido e inválido. 51 356–56 484 triángulos con barba y marcas según cabello. C# compilado por Roslyn. Unity volvió a detenerse antes de importar por la licencia (198). Sin validación del shader, del ajuste de manos a armas ni del movimiento de los cinco huesos. El ejecutable anterior no incluye este menú.
+
+- Protagonista (2026-12-27). Estudio de forma v02 en arcilla neutra, 1,86 m para el controlador de 2 m. Una malla conectada, 28 002 vértices, 56 000 triángulos, sin aristas no manifold ni caras degeneradas. Tras revisar cuatro vistas se suavizaron articulaciones y caderas, se ajustaron clavículas, cuello y apoyo de pies y se volvieron a revisar las cuatro vistas. Cara y pies simplificados. Sin diseño de equipo, retopología para deformación, UV, rig, animaciones, LOD, exportación o integración por el alcance de esta etapa.
+
+- Último avance (2026-12-27). Blender 5.2.2 ya instalado. Se instalaron uv 0.14.0, Python gestionado 3.13.18 y MCP for Blender 2.7.0 aislados en el perfil. Se preservó la configuración anterior y se comprobó la entrada con la CLI de Codex. Un cliente MCP cambió y leyó la escena TenFeLocal. Skill validada e instalada. La sesión de prueba se cerró.
+- Eclipse. Tras revisar los renders se ajustaron las nervaduras y la ornamentación frontal. El FBX integrado se reimportó correctamente en Blender con 7420, 4484 y 1912 triángulos, altura 2,129 m y cuatro materiales. Roslyn compiló el conjunto C# con EclipseRelic. El reintento de Validar.ps1 terminó con código de editor 198. No hay verificación de juego, métricas de FPS ni ejecutable nuevo. Se mantienen pendientes las pruebas gráficas y de movimiento anteriores.
+
+- Fase activa (2026-12-27): gráficos y movimiento. Compilación C# independiente con Roslyn del editor y referencias de Assembly-CSharp aprobada. Validar.ps1 se detuvo antes de importar por falta de licencia de Unity (198). No se encontró Unity Hub instalado para renovar la sesión. Pendientes compilación de shaders, ejecutable, pruebas y revisión de tela, pavimento y trayectorias. Las 154 comprobaciones y Jugar.cmd corresponden a la versión anterior.
 - Último avance (2026-11-06): siete clips regenerados sobre el rig existente. Caminar/correr tienen fases de apoyo y avance, elevación de pies y rodillas orientadas hacia delante; preparación/golpe comparten pose de enlace, con continuación del arco y retorno gradual. Reacciones rápidas, respiración sutil y rodillas que ceden antes de caer. Reproducción adaptada a escala/velocidad, impactos leves limitados al torso, stagger repetido reiniciado y restauración directa de Idle. Aster ejecuta su preparación y arco de ataque según el progreso real. Windows recompilado y listo en `Unity/TenFe/Jugar.cmd`.
 - Verificación de animaciones (2026-11-06): `Validar.ps1` terminó con 11 comprobaciones de clips importados, 13 de reglas y 130 de ejecución: **154 aprobadas**. Se verificaron cierre de ciclos, continuidad Windup/Strike, altura de apoyo del tobillo (variación 0,9 mm al caminar y 3,7 mm al correr), elevación del pie y ausencia de desplazamiento de raíz. En ejecución: impactos leves/repetidos, pausa, reinicio, coincidencia del progreso visual con daño único, recuperación y movimiento del arma de Aster. Cuatro nuevas capturas `animacion_*.png` y retratos de marcha/muerte revisados. Se corrigió una transición residual al descansar durante Hit. El aviso gráfico intermitente reapareció; no hubo errores de motor ni fallos finales.
 - Avance previo del mapa (2026-11-06): instalador aditivo del claustro oeste, con dos pasos de seis metros de ancho y entradas de cuatro metros en el pretil original. Patio con fuente seca/columnas rotas, galería cubierta a ambos lados, sepulcros y retablo de Nerea; un custodio y la reliquia existentes reubicados. Geometría original local, sin recursos externos ni dependencias.
@@ -164,7 +212,7 @@ No se considera terminada la demo ni las fases de pulido mientras falte revisió
 - Registro gráfico (2026-11-03): el aviso de búfer D3D11 reapareció en el primer intento de validación, pero estuvo ausente en las dos últimas ejecuciones, incluida la final de 103 comprobaciones. Sin cambios adicionales al renderizador; rendimiento y posible recurrencia pendientes de la partida manual.
 - Validación de cámara/entrada (2026-11-03): suite final de 120 comprobaciones aprobada, sin errores del motor ni aviso de búfer gráfico. Vista de combate revisada con encuadre de hombro. Falta validar sensación de los 200 ms y comodidad de cámara con jugadores; no equivale a una medición de FPS.
 - Recursos: cuerpo/texturas Meshy facilitados por el usuario; su SHA256 coincide con el Paladín histórico cuya licencia CC BY 4.0 consta en el repositorio. Rig, clips y espada creados localmente. Procedencia en `Unity/TenFe/Docs/RECURSOS.md`; atribución distribuida en `THIRD_PARTY_NOTICES.txt`.
-- Bloqueos externos: ninguno. Unity requirió acceso al contexto local de licencia/cachés y compiló correctamente; no se instalaron herramientas ni se hicieron compras.
+- Bloqueo externo actual: licencia del editor inactiva. Sin instalaciones ni compras.
 - Siguiente paso: abrir `Unity/TenFe/Jugar.cmd`, observar patrulla/carrera y combatir con custodios, paladín y Aster; revisar apoyo de pies, mano/espada, lectura de preparación/contacto/recuperación, reacción repetida y caída. Completar la partida por el claustro y medir FPS a 1080p según `Docs/PRUEBAS_MANUALES.md`. Pesos, agarre de dedos, IK de terreno, LOD, accesibilidad y mando continúan pendientes.
 
 ## Decisiones pendientes
@@ -202,6 +250,12 @@ No se considera terminada la demo ni las fases de pulido mientras falte revisió
 | 2026-11-03 | Retener la última pulsación durante 200 ms y mejorar cámara de combate | Nueva petición general de mejora; continuar el pulido de controles previsto sin cambiar daño, costes ni duración de ataques | Windows recompilado; 120 comprobaciones aprobadas, incluyendo pared lateral y sacudida; sensación manual pendiente |
 | 2026-11-06 | Ampliar la zona con 1.800 m² de claustro oeste, dos puentes, patio y galería; redistribuir un custodio y la reliquia | Petición explícita de mejorar y agrandar el mapa; mantener una zona conectada sin mundo abierto, multijugador ni multiplicación de enemigos densos | Windows recompilado; 130 comprobaciones aprobadas y tres vistas revisadas. Dos columnas desplazadas para despejar los pasos. Aviso gráfico intermitente, duración de 15–30 minutos y revisión manual pendientes |
 | 2026-11-06 | Renovar los siete clips del centinela sobre el rig actual y animar el arco del ataque de Aster | Petición explícita de mejorar animaciones; fuentes locales compartidas, sin paquetes ni cambios de daño/duración. Conservar GLB, rig inicial, malla, pesos y mapa ampliado | Windows recompilado; 154 comprobaciones aprobadas y poses revisadas. Reinicio de Hit corregido. Contacto fino de pies, pesos, agarre, revisión manual y aviso gráfico intermitente pendientes |
+| 2026-12-27 | Curvas de aproximación, dirección persistente ante muros, mantos procedurales y acabado de piedra y luz | Mejorar movimiento y gráficos con los recursos existentes sin cambiar daño ni tiempos | C# compilado. Licencia pendiente para validar Windows y revisar resultados |
+| 2026-12-27 | Aislar uv y MCP en el perfil, cargar el complemento bajo demanda y publicar solo el FBX de Eclipse en Unity | Mantener herramientas locales, preservar modelos y configuración, evitar dependencias de ejecución | MCP y Blender probados, integración C# compilada, validación Unity pendiente de licencia |
+| 2026-12-27 | Aislar el estudio de proporciones del Peregrino en Blender | Petición de trabajar solo la forma | v02 revisada en cuatro ángulos, jugador de Unity intacto |
+| 2026-12-27 | Crear un editor de RPG original sobre v02 y compartir datos entre navegador y Unity | Permitir personalización offline sin cambiar atributos ni depender de Blender al jugar | Editor web probado. Integración de Unity pendiente de licencia y pruebas de combate |
+| 2026-12-27 | Refinar el aspecto de los personajes de la Forja sin cambiar los 19 valores del formato | Petición de diseños más atractivos y conservación de perfiles | Doce vistas revisadas, pruebas web aprobadas y Unity pendiente |
+| 2026-12-27 | Calcular sombras por peinado en Blender y mezclar los controles por región | Investigación de técnicas de personalización y mejora gráfica solicitada | Aplicado sin dependencias nuevas, probado en WebGL y pendiente de ejecución en Unity |
 
 ## Reglas de trabajo
 

@@ -20,6 +20,7 @@ namespace TenFe
         public bool SaveBlocked { get; private set; }
         float messageUntil;
         public bool Ready { get; private set; }
+        internal CreationMenu Creator { get; private set; }
 
         void Awake()
         {
@@ -29,11 +30,13 @@ namespace TenFe
         }
         void Start()
         {
+            new GameObject("Relicarios del eclipse").AddComponent<EclipseRelic>().Install(altars[0].transform);
             if (!TestMode)
             {
                 SaveBlocked = !SaveStore.Load(out var loaded);
                 if (!SaveBlocked) Progress = loaded;
             }
+            Creator = new CreationMenu(this);
             Player.Health.maximum = 100 + Progress.level * 25;
             Player.RestoreAt(altars[Progress.checkpoint].respawnPoint.position);
             Player.Health.Died += OnPlayerDeath;
@@ -44,7 +47,11 @@ namespace TenFe
         }
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape)) SetPaused(!Paused);
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (Creator.Open) { Creator.Cancel(); return; }
+                SetPaused(!Paused);
+            }
             if (Paused) return;
             if (Time.time > messageUntil) Message = "";
             Nearby = null;
@@ -148,6 +155,6 @@ namespace TenFe
             if (!SaveStore.Write(Progress)) Notify("No se pudo guardar. Revisa los permisos del disco.", 6);
         }
         void OnApplicationQuit() { if (Ready) Save(); }
-        void OnDestroy() { if (Instance == this) { Instance = null; Time.timeScale = 1; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
+        void OnDestroy() { Creator?.Dispose(); if (Instance == this) { Instance = null; Time.timeScale = 1; Cursor.lockState = CursorLockMode.None; Cursor.visible = true; } }
     }
 }

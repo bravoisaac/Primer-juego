@@ -33,6 +33,10 @@ Shader "Hidden/TenFe/Sanctuary Grade"
             float3 c=tex2D(_MainTex,i.uv).rgb+tex2D(_BloomTex,bloomUV).rgb*_BloomStrength;
             // A gentle shoulder preserves bright fire and readable metal without clipping to white.
             c=c*(1+c/4)/(1+c);
+            float luma=dot(c,float3(.2126,.7152,.0722));
+            c=lerp(luma.xxx,c,1.12);
+            c*=lerp(float3(.90,1.01,1.11),float3(1.09,1.02,.92),smoothstep(.04,.48,luma));
+            c=max(0,c*1.09-.009);
             float2 p=i.uv*2-1;
             c*=1-_Vignette*smoothstep(.35,1.5,dot(p,p));
             return float4(c,1);

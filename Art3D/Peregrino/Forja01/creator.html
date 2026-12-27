@@ -1,0 +1,128 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ten Fe · Forja del peregrino</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101416;color:#efe8d8;font:15px system-ui;--gold:#e3be7e;--line:#514839}main{margin:auto;max-width:1600px;display:grid;grid-template-columns:minmax(355px,36%) 1fr;min-height:100vh}
+aside{background:linear-gradient(130deg,#1c2122,#0f1214);padding:clamp(18px,3.2vw,55px);border-right:1px solid var(--line);z-index:1}small{font:12px system-ui;letter-spacing:3px;color:var(--gold)}h1,h2{font:normal clamp(25px,2.35vw,42px) Georgia;margin:13px 0 26px}h2{font-size:23px;margin:8px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--gold)}button,select,input[type=text]{background:#151a1b;border:1px solid var(--line);padding:11px;cursor:pointer;border-radius:3px}button:hover,button.active,select:hover{border-color:var(--gold);color:var(--gold);background:#30291e}
+nav,footer,.row{display:flex;gap:7px;margin:12px 0}nav button,footer button,.row>*{flex:1;min-width:0}nav button{padding:10px 3px;font-size:14px}label{display:block;margin:17px 0}output{float:right;font:15px Georgia;color:var(--gold)}input[type=range]{display:block;width:100%;height:6px;margin:12px 0;cursor:ew-resize}select{width:100%;margin-top:6px}
+section{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 51% 45%,#485151,#242d30 43%,#101416 78%)}canvas{width:100%;height:100%;touch-action:none;cursor:grab;position:absolute;inset:0}canvas:active{cursor:grabbing}
+.top,.bottom{position:absolute;left:0;width:100%;text-align:center;pointer-events:none}.top{top:5%}.bottom{bottom:4%;color:#b9bbb4;font-size:13px}.bottom button{pointer-events:auto;padding:9px 17px;margin:4px}.sigil{position:absolute;width:min(38vw,60vh);aspect-ratio:1;top:46%;left:50%;transform:translate(-50%,-50%);border:1px solid #b19b6855;border-radius:100%;box-shadow:0 0 0 9px #0001,0 0 0 10px #bb995533,0 0 75px #faad4522}
+#apply{background:#dbbd87;color:#161715;border-color:#e0bd7b;font-weight:600}#msg{font-size:13px;color:#ddc290;min-height:22px}hr{border:none;border-top:1px solid var(--line);margin:25px 0}
+.swatches{display:flex;gap:10px;margin:12px 0}.swatches button{width:32px;height:32px;border-radius:100%;border:2px solid #0006}.swatches button.active{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:740px){main{display:flex;flex-direction:column}section{order:-1;height:47vh;z-index:2}.top{display:none}.bottom{bottom:1%}.bottom span{display:none}.bottom button{padding:5px 11px}aside{padding:18px}h1{margin-bottom:12px}}
+@media(min-width:741px) and (max-height:850px){aside{padding:23px 30px}label{margin:11px 0}h1{margin:8px 0 16px}hr{margin:16px 0}input[type=range]{margin:9px 0}}
+.bottom span{background:#151919c9;padding:3px 10px}.bottom{bottom:2%}
+</style>
+<main><aside><small>T E N &nbsp; F E　 /　 OCASO</small><h1>Forja del peregrino</h1>
+<div class="row"><input type="text" maxlength="20" id="name" placeholder="Nombre" aria-label="Nombre"><button id="random">Al azar</button></div>
+<select id="preset" aria-label="Arquetipo"><option>Forma personal</option><option>Vigía del alba</option><option>Heraldo de ceniza</option><option>Oráculo del ocaso</option></select>
+<nav id="tabs"></nav><div id="fields"></div><hr>
+<footer><button id="undo">Deshacer</button><button id="reset">Restablecer</button></footer>
+<footer><button id="apply">Guardar</button><button id="export">Exportar</button><button id="open">Importar</button></footer>
+<input type="file" hidden id="file" accept=".json"><div id="msg" role="status">Los cambios son solo de apariencia.</div></aside>
+<section><div class="sigil"></div><canvas></canvas><div class="top"><small>✧　 SANTUARIO DEL OCASO　 ✧</small><h2 id="title"></h2></div>
+<div class="bottom"><button id="left" aria-label="Girar izquierda">↶</button><button id="face">Rostro</button><button id="full">Cuerpo</button><button id="right" aria-label="Girar derecha">↷</button><br><span>Arrastra para girar　 ·　 Rueda para acercar</span></div></section></main>
+<script>
+const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2',{antialias:true});
+if(!gl){$('msg').textContent='Activa WebGL 2 para ver el modelo.';throw Error('WebGL2')}
+canvas.addEventListener('webglcontextlost',()=>{$('msg').textContent='Se perdió la vista 3D. Exporta los ajustes y vuelve a abrir el editor.'})
+let bytes=Uint8Array.from(atob('__DATA__'),x=>x.charCodeAt(0)),offset=0;
+function read(type,n=1){const a=new type(bytes.buffer,offset,n);offset+=a.byteLength;return a}
+const [N,M,K]=read(Uint32Array,3),base=Float32Array.from(read(Int16Array,N*3),n=>n*.0001),zones=read(Uint8Array,N),parts=read(Uint8Array,N),indices=read(Uint16Array,M)
+function word(){let n=new DataView(bytes.buffer).getUint32(offset,true);offset+=4;return n}
+const morphs=Array.from({length:K},()=>read(Int16Array,word()*4))
+const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)
+const skin=['f1c8a6','d99e79','b57b55','955c3c','6d412f','492c24'],hair=['221b1b','51352c','89452d','bb925c','d5d1c7','554d62'],eyes=['729da8','789466','c68c37','59402c','a391be','e3d8b7'],fabric=['235958','773831','34465e','635070','747066','302c32']
+const presets=[
+[50,50,50,50,50,50,50,50,50,50,50,50,1,0,1,1,2,0,0],
+[69,42,64,35,29,50,75,44,54,68,47,76,1,1,3,0,2,1,0],
+[33,72,38,64,65,37,31,29,75,28,51,44,2,0,4,4,0,2,1],
+[44,55,30,48,63,74,45,42,61,34,57,30,3,0,2,2,1,3,1]]
+const limits=[...Array(12).fill(100),3,1,5,5,5,5,1]
+function valid(a){return a&&a.version===1&&typeof a.name==='string'&&a.name.length<=20&&Array.isArray(a.values)&&a.values.length===19&&a.values.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=limits[i])}
+let data={version:1,name:'Peregrino',values:presets[0].slice()},history=[],tab=0,angle=-.19,zoom=.455,focus=1.719
+try{let saved=JSON.parse(localStorage.tenfe);if(valid(saved))data=saved}catch{}
+let program=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
+shader(gl.VERTEX_SHADER,`layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 col;
+layout(location=3) in vec3 rest;
+uniform vec4 view;out vec3 normal;out vec3 color;out vec3 model;
+void main(){float c=cos(view.x),s=sin(view.x);mat3 m=mat3(c,0,-s,0,1,0,s,0,c);
+vec3 q=m*p;gl_Position=vec4(q.x*view.y,(q.y-view.w)*view.z,-q.z,1.);normal=m*n;color=col;model=rest*100.;}`)
+shader(gl.FRAGMENT_SHADER,`precision highp float;in vec3 normal;in vec3 color;out vec4 frag;
+in vec3 model;uniform vec3 cloth,skin;
+vec3 outfit(){
+ float x=abs(model.x),y=model.y;vec3 gold=vec3(.81,.59,.29),leather=vec3(.255,.16,.115);
+ if(y>156.)return color;
+ if(y>148.+min(x*.55,8.))return skin;
+ if(y>145.+min(x*.55,9.))return gold;
+ if(x>31.&&y<116.){float u=y-(x-38.)*.59;if(u<89.)return skin;return (u<91.||u>113.)?gold:leather;}
+ if(y<36.)return y>34.?gold:leather;
+ if(y<91.)return vec3(.19,.18,.21);
+ if(y<93.||abs(y-103.)<.65||abs(y-109.)<.65)return gold;
+ if(y>103.&&y<109.)return x<3.5?gold:leather;
+ return x<.55?gold:cloth;
+}
+void main(){vec3 n=normalize(normal);vec3 L=normalize(vec3(-.6,.9,.72));
+float key=max(0.,dot(n,L));float rim=pow(1.-abs(n.z),3.)*max(0.,dot(n,normalize(vec3(1.,.5,-.4))));
+float spec=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),35.);
+vec3 shade=outfit()*(vec3(.46,.5,.56)+vec3(.77,.69,.59)*key)+vec3(1.,.72,.41)*rim*.7+spec*.075;
+frag=vec4(shade,1.);}`)
+gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
+const uni=gl.getUniformLocation(program,'view'),buffers=[0,1,2].map(i=>{let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);return b})
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,3,gl.FLOAT,false,0,0);gl.bufferData(gl.ARRAY_BUFFER,base,gl.STATIC_DRAW)
+let count=0
+function draw(){
+ let ratio=Math.min(devicePixelRatio,2),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ let scale=Math.min(2/zoom,2*w/h/(zoom>1?1.4:.38))
+ gl.uniform4f(uni,angle,scale*h/w,scale,focus*(1+(data.values[11]-50)*.00094)+zoom*.018+(zoom<.6&&data.values[12]===2?.032:0))
+ gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
+}
+function rebuild(){
+ let a=data.values,p=base.slice(),norm=new Float32Array(3*N),colors=new Float32Array(3*N)
+ morphs.forEach((d,k)=>{let s=(a[k]-50)*.000002;for(let i=0;i<d.length;i+=4){let j=(d[i]&65535)*3;p[j]+=d[i+1]*s;p[j+1]+=d[i+2]*s;p[j+2]+=d[i+3]*s}})
+ let palette=[skin[a[14]],hair[a[15]],'ece0d0',eyes[a[16]],'21191a','a05950',fabric[a[17]],'493329','cb994b','302f32','cf9338','ffffff'].map(rgb)
+ gl.uniform3fv(gl.getUniformLocation(program,'cloth'),palette[6]);gl.uniform3fv(gl.getUniformLocation(program,'skin'),palette[0])
+ for(let i=0;i<N;i++)colors.set(palette[zones[i]],3*i)
+ let idx=new Uint16Array(M);count=0
+ for(let i=0;i<M;i+=3){
+ let t=parts[indices[i]];if(t&&(t===4?!a[13]:t===5?!a[18]:a[12]!==t))continue
+ let u=indices[i]*3,v=indices[i+1]*3,w=indices[i+2]*3
+ let x=p[v]-p[u],y=p[v+1]-p[u+1],z=p[v+2]-p[u+2],X=p[w]-p[u],Y=p[w+1]-p[u+1],Z=p[w+2]-p[u+2]
+ for(let j of [u,v,w]){norm[j]+=y*Z-z*Y;norm[j+1]+=z*X-x*Z;norm[j+2]+=x*Y-y*X;idx[count++]=j/3}
+ }
+ ;[p,norm,colors].forEach((arr,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW)})
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx.subarray(0,count),gl.DYNAMIC_DRAW);draw()
+}
+function snapshot(){history.push(JSON.stringify(data));if(history.length>64)history.shift();$('msg').textContent='Cambios sin guardar';$('preset').selectedIndex=0}
+function show(face){zoom=face?.455:2.58;focus=face?1.719:.94;draw()}
+function button(parent,label,click,active){let b=document.createElement('button');b.textContent=label;b.onclick=click;b.classList.toggle('active',!!active);parent.append(b);return b}
+const names=['Mandíbula','Pómulos','Nariz','Separación de ojos','Altura de cejas','Ancho de boca','Hombros','Cintura','Piernas','Corpulencia','Cabeza','Estatura','Peinado','Barba','Piel','Cabello','Iris','Túnica','Marcas de oro']
+function ui(){
+ $('name').value=data.name;$('title').textContent=data.name;$('tabs').replaceChildren();$('fields').replaceChildren()
+ ;['Rostro','Cuerpo','Cabello','Colores'].forEach((s,i)=>button($('tabs'),s,()=>{tab=i;show(i!==1);ui()},tab===i))
+ for(let i of [[0,1,2,3,4,5],[6,7,8,9,10,11],[12,13,18,15],[14,16,17]][tab]){
+ let l=document.createElement('label');$('fields').append(l);l.textContent=names[i]
+ if(i<12){let o=document.createElement('output');o.textContent=data.values[i];l.append(o);let range=document.createElement('input');range.type='range';range.value=data.values[i];range.setAttribute('aria-label',names[i]);range.onpointerdown=snapshot;range.onkeydown=snapshot;range.oninput=()=>{o.textContent=range.value;data.values[i]=+range.value;rebuild()};l.append(range)}
+ else if(i>=14&&i<=17){let row=document.createElement('div');row.className='swatches';l.append(row);[skin,hair,eyes,fabric][i-14].forEach((c,j)=>{let b=button(row,'',()=>{snapshot();data.values[i]=j;ui()},j===data.values[i]);b.style.background='#'+c;b.setAttribute('aria-label',names[i]+' '+(j+1))})}
+ else{let sel=document.createElement('select');(i===12?['Rapado','Mechones','Recogido','Melena']:['Sin aplicar','Aplicar']).forEach(s=>sel.add(new Option(s)));sel.selectedIndex=data.values[i];sel.onchange=()=>{snapshot();data.values[i]=sel.selectedIndex;rebuild()};l.append(sel)}
+ }
+ rebuild()
+}
+$('name').onfocus=snapshot;$('name').oninput=e=>{$('title').textContent=data.name=e.target.value}
+$('preset').onchange=e=>{let i=e.target.selectedIndex;if(i){snapshot();data.values=presets[i].slice();ui();e.target.selectedIndex=i}}
+$('random').onclick=()=>{snapshot();data.values=limits.map(n=>Math.floor(Math.random()*(n+1)));ui()}
+$('reset').onclick=()=>{snapshot();data.values=presets[0].slice();ui()}
+$('undo').onclick=()=>{if(history.length){data=JSON.parse(history.pop());$('preset').selectedIndex=0;ui();$('msg').textContent='Cambio deshecho'}}
+$('apply').onclick=()=>{try{localStorage.tenfe=JSON.stringify(data);$('msg').textContent='Guardado en este navegador.'}catch{$('msg').textContent='Usa Exportar para conservar el personaje.'}}
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='TenFe-personaje.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);$('msg').textContent='En Unity usa Importar desde la pausa.'}
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>4096)throw Error();let a=JSON.parse(await f.text());if(!valid(a))throw Error();snapshot();data=a;ui()}catch{$('msg').textContent='Archivo de apariencia no válido.'}e.target.value=''}
+$('left').onclick=()=>{angle-=Math.PI/4;draw()};$('right').onclick=()=>{angle+=Math.PI/4;draw()}
+$('face').onclick=()=>show(true);$('full').onclick=()=>show(false)
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=e.movementX*.012;draw()}}
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.28,Math.min(2.58,zoom*Math.exp(e.deltaY*.001)));focus=1.719-.779*Math.max(0,(zoom-.455)/2.125);draw()}
+window.onresize=draw;ui()
+</script></html>
+

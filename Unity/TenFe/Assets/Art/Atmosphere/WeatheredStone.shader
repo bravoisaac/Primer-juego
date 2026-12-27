@@ -40,6 +40,20 @@ Shader "TenFe/Weathered Stone"
             o.Smoothness=saturate(_Glossiness+(broad-.5)*.2);
             o.Occlusion=1-vein*.16;
             float3 n=normalize(WorldNormalVector(IN,float3(0,0,1)));
+            // Staggered basalt courses with worn bevels. Fade subpixel joints in the distance.
+            float2 uv=IN.worldPos.xz / float2(1.6,1.05);
+            float pixel=max(fwidth(uv.x),fwidth(uv.y));
+            uv.x+=.5*fmod(abs(floor(uv.y)),2);
+            float2 edge=(.5-abs(frac(uv)-.5))*float2(1.6,1.05);
+            float seam=min(edge.x,edge.y)+.014*(grain-.5);
+            float paving=smoothstep(.92,.99,n.y)*(1-smoothstep(.08,.35,_Metallic))*(1-smoothstep(.018,.075,pixel));
+            float joint=(1-smoothstep(.004,.023+pixel,seam))*paving;
+            float bevel=(1-smoothstep(.008,.052,seam))*paving;
+            float slab=hash(float3(floor(uv),1));
+            o.Albedo*=1+paving*(slab-.5)*.26-joint*.62+(bevel-joint)*.23;
+            o.Occlusion*=1-joint*.48;
+            o.Smoothness=saturate(o.Smoothness+paving*(.08+.22*stains)-.32*joint);
+            h-=bevel*.42;
             float3 dx=ddx(IN.worldPos), dy=ddy(IN.worldPos);
             float3 r1=cross(dy,n), r2=cross(n,dx);
             float det=dot(dx,r1);

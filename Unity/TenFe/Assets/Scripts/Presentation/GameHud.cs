@@ -48,6 +48,7 @@ namespace TenFe
             GUI.color = Color.white;
             try
             {
+                if (game.Creator.Open) { game.Creator.Draw(theme,width,height); return; }
                 if (game.Paused) { Pause(game); return; }
                 Resources(game);
                 Encounters(game);
@@ -70,7 +71,8 @@ namespace TenFe
             var player = game.Player;
             theme.Panel(new Rect(28, 28, 350, 134));
             theme.Eclipse(new Rect(44, 43, 42, 42));
-            theme.Text(new Rect(98, 40, 260, 22), "EL ÚLTIMO PEREGRINO", theme.Heading);
+            string pilgrim = game.Progress.appearance?.name;
+            theme.Text(new Rect(98, 40, 260, 22), string.IsNullOrWhiteSpace(pilgrim) ? "EL ÚLTIMO PEREGRINO" : pilgrim, theme.Heading);
             theme.Text(new Rect(98, 65, 250, 20), "BENDICIÓN  " + game.Progress.level + " / 5", theme.Small);
             theme.Bar(new Rect(44, 98, 318, 13), player.Health.Fraction, HudTheme.Health, healthTrail);
             theme.Bar(new Rect(44, 123, 318, 7), player.Energy.Fraction, HudTheme.Energy);
@@ -221,7 +223,7 @@ namespace TenFe
             theme.Rule(x, y + 106, 1000);
 
             theme.Text(new Rect(x, y + 126, 470, 30), "Continúa tu peregrinaje", theme.Section);
-            theme.Text(new Rect(x, y + 163, 455, 49), "Cada llama es un refugio. Descansa para recuperar vida, energía y cálices.", theme.Body);
+            if (GUI.Button(new Rect(x, y + 166, 452, 45), "Personalizar personaje", theme.Button)) game.Creator.Begin();
             theme.Panel(new Rect(x, y + 230, 452, 168));
             theme.Text(new Rect(x + 18, y + 241, 416, 25), "AJUSTES", theme.SmallGold);
             theme.Text(new Rect(x + 18, y + 280, 180, 25), "Volumen", theme.Body);

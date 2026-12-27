@@ -10,10 +10,53 @@ namespace TenFe
         float flash;
         float enemyStride;
         MaterialPropertyBlock block;
+        Mesh cloak;
+        Material cloth;
         void Awake()
         {
             health = GetComponent<Health>(); block = new MaterialPropertyBlock();
             health.Damaged += amount => flash = .16f;
+            FitCloak();
+        }
+        void FitCloak()
+        {
+            var mantle = body.Find("Manto");
+            var shader = Shader.Find("TenFe/Pilgrim Banner");
+            if (!mantle || !shader) return;
+            const int columns = 24, rows = 16, stride = columns + 1;
+            var points = new Vector3[stride * (rows + 1)];
+            var uv = new Vector2[points.Length];
+            var indices = new int[columns * rows * 6];
+            int index = 0;
+            for (int y = 0; y <= rows; y++)
+            for (int x = 0; x <= columns; x++)
+            {
+                int i = y * stride + x;
+                float u = x / (float)columns, v = y / (float)rows;
+                float fold = Mathf.Cos(u * Mathf.PI * 8);
+                uv[i] = new Vector2(u,v);
+                points[i] = new Vector3((u - .5f) * Mathf.Lerp(.97f,.72f,v),
+                    v - .5f - .22f * (1-v) * Mathf.Sin(u * Mathf.PI),
+                    -.05f - .055f * (1-v) + fold * (.048f - .03f*v));
+                if (x == columns || y == rows) continue;
+                indices[index++] = i; indices[index++] = i+stride; indices[index++] = i+1;
+                indices[index++] = i+1; indices[index++] = i+stride; indices[index++] = i+stride+1;
+            }
+            cloak = new Mesh { name = "Manto del eclipse", vertices = points, uv = uv, triangles = indices };
+            cloak.RecalculateNormals();
+            cloak.bounds = new Bounds(Vector3.zero, new Vector3(1.3f,1.6f,.8f));
+            mantle.localScale = Vector3.one;
+            mantle.GetComponent<MeshFilter>().sharedMesh = cloak;
+            cloth = new Material(shader);
+            cloth.color = GetComponent<EnemyBrain>() ? new Color(.46f,.065f,.04f) : new Color(.055f,.21f,.24f);
+            cloth.SetColor("_Trim", new Color(.94f,.64f,.26f));
+            cloth.SetFloat("_Cloak", 1);
+            mantle.GetComponent<MeshRenderer>().sharedMaterial = cloth;
+        }
+        void OnDestroy()
+        {
+            if (cloak) Destroy(cloak);
+            if (cloth) Destroy(cloth);
         }
         void Update()
         {
