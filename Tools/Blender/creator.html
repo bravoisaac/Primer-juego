@@ -50,7 +50,7 @@ section[data-scene="2"]{background:radial-gradient(ellipse at 51% 48%,#78838a,#4
 @media(max-height:850px){aside{padding:17px 25px}label{margin:8px 0}h1{margin:6px 0 9px}hr,nav,#portraits,.row{margin:9px 0}footer{margin:7px 0}button,select{padding:8px}input[type=range]{margin:1px 0}}
 @media(max-width:940px){.top{display:none}.viewtools{top:12px}.viewtools button{font-size:12px;padding:6px 9px}}
 @media(max-width:740px){main{display:flex}aside{padding:16px 20px}section{height:46svh}.bottom button{padding:5px 10px;margin:1px}.bottom span{display:none}.bottom{bottom:1.5%}#portraits button{height:88px}}
-#bases{display:flex;gap:6px;margin:10px 0}#bases button{flex:1;padding:9px 3px;font-size:13px}
+#bases{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#bases button{flex:1 0 29%;padding:9px 3px;font-size:13px}
 section.study{background:radial-gradient(ellipse at 48% 42%,#96938e 0%,#74716f 47%,#504f50 100%)}
 section.study .sigil{display:none}section.study:after{background:linear-gradient(transparent 87%,#201f2166)}
 section.study .top small{display:none}section.study .top h2{font-size:18px}
@@ -69,7 +69,7 @@ body:has(#sheet[open]){overflow:hidden}
 <main><aside><small>T E N &nbsp; F E　 /　 OCASO</small><h1>Forja del peregrino</h1>
 <div class="row"><input type="text" maxlength="20" id="name" placeholder="Nombre" aria-label="Nombre"><button id="random">Al azar</button></div>
 <select tabindex="-1" id="preset" aria-label="Arquetipo"><option>Forma personal</option><option>Vigía del alba</option><option>Heraldo de ceniza</option><option>Oráculo del ocaso</option></select>
-<div id="bases"><button id="male">Masculino</button><button id="female">Femenino</button><button id="fantasy">Fantasía</button></div><div id="portraits" aria-label="Arquetipos"></div><nav id="tabs"></nav><div id="fields"></div><hr>
+<div id="bases"><button id="animeM">Anime · Hombre</button><button id="animeF">Anime · Mujer</button><div style="flex-basis:100%"></div><button id="male">Masculino</button><button id="female">Femenino</button><button id="fantasy">Fantasía</button></div><div id="portraits" aria-label="Arquetipos"></div><nav id="tabs"></nav><div id="fields"></div><hr>
 <footer><button id="undo">Deshacer</button><button id="reset">Restablecer</button></footer>
 <footer><button id="apply">Guardar</button><button id="export">Exportar</button><button id="open">Importar</button></footer>
 <input type="file" hidden id="file" accept=".json"><div id="msg" role="status">Los cambios son solo de apariencia.</div></aside>
@@ -95,9 +95,9 @@ const presets=[
 [37,54,37,54,61,48,31,29,75,28,51,44,2,0,4,4,0,2,1],
 [36,48,33,48,59,60,45,42,61,34,57,30,3,0,2,2,1,3,1]]
 const limits=[...Array(12).fill(100),3,1,5,5,5,5,1]
-function valid(a){return a&&[undefined,0,1,2].includes(a.body)&&a.version===1&&typeof a.name==='string'&&a.name.length<=20&&Array.isArray(a.values)&&a.values.length===19&&a.values.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=limits[i])}
-function bodyValues(id){return [id===2?38:63,50,50,50,46,50,50,50,50,50,50,50,0,0,1,0,3,0,0]}
-let data={version:1,name:'Peregrino',body:1,values:bodyValues(1)},history=[],tab=1,angle=0,zoom=2.51,focus=.913,sheetView=false
+function valid(a){return a&&[undefined,0,1,2,3,4].includes(a.body)&&a.version===1&&typeof a.name==='string'&&a.name.length<=20&&Array.isArray(a.values)&&a.values.length===19&&a.values.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=limits[i])}
+function bodyValues(id){if(id===3)return [67,44,43,56,40,47,67,38,59,54,50,50,1,0,1,0,0,2,0];if(id===4)return [31,54,35,63,36,45,42,30,66,41,46,50,3,0,0,4,4,3,0];return [id===2?38:63,50,50,50,46,50,50,50,50,50,50,50,0,0,1,0,3,0,0]}
+let data={version:1,name:'Peregrino',body:3,values:bodyValues(3)},history=[],tab=1,angle=0,zoom=2.51,focus=.913,sheetView=false
 try{let saved=JSON.parse(localStorage.tenfe);if(valid(saved))data=saved}catch{}
 let lighting=0,reference=structuredClone(data),mixBase,mixTarget=1,mixWeight=[0,0],mini=false
 let program=gl.createProgram()
@@ -291,6 +291,27 @@ if(body!=0){
  }
  shade=lit*mix(.43,1.,ao)*floorFade;
 }
+if(body>=3){
+ float light=dot(n,normalize(lighting==1?vec3(.8,.55,.45):lighting==2?vec3(.05,.3,1.):vec3(-.52,.8,.65)));
+ float band=.27*smoothstep(.04,.09,light)+.1*smoothstep(.58,.63,light);
+ vec3 ink=c;
+ if(mat<127.&&model.y>76.3+.055*abs(model.x)&&model.y<mix(148.5,143.8,smoothstep(-3.,6.,model.z))+.047*model.x*model.x&&abs(model.x)<(model.y<120.?26.:min(21.4,16.4+.078*pow(max(0.,144.-model.y),1.78)))){
+   float hem=model.y-102.;
+   ink=cloth*(hem<0.?.49:1.1);
+   if(abs(hem)<.55||abs(model.y-77.8-.055*abs(model.x))<.32)ink=vec3(.99,.74,.37);
+ }
+ if(face&&model.y<178.)ink=mix(ink,skin,.72);
+ if(mat>127.&&abs(id-2.)<.4)ink=vec3(1.,.96,.94);
+ if(mat>127.&&abs(id-3.)<.4)ink=color*1.35;
+ shade=ink*(vec3(.68,.59,.69)+band)*(.82+.18*ao);
+ if(face&&model.y<178.){
+   float blush=exp(-dot((vec2(abs(model.x),model.y)-vec2(4.2,171.6))/vec2(2.,1.),(vec2(abs(model.x),model.y)-vec2(4.2,171.6))/vec2(2.,1.)));
+   shade=mix(shade,skin*vec3(1.04,.97,.98),.64)-blush*vec3(0.,.09,.05);
+ }
+ if(mat>127.&&abs(id-1.)<.4)shade+=vec3(.14,.14,.19)*smoothstep(.87,.98,cos(model.y*.61+model.x*.14))*max(0.,n.z);
+ if(mat>127.&&abs(id-11.)<.4)shade=vec3(1.);
+ shade=mix(shade,vec3(.105,.075,.14),1.-smoothstep(.03,.18,abs(n.z)));
+}
 frag=vec4(shade,1.);}`)
 gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
 const uni=gl.getUniformLocation(program,'view'),buffers=[0,1,2].map(i=>{let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);return b})
@@ -315,14 +336,25 @@ function draw(){
  gl.uniform1i(gl.getUniformLocation(program,'style'),data.values[12])
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let scale=sheetView?2/1.966:Math.min(2/zoom,2*w/h/(zoom>1?(body?1.03:1.49):.38))
- let eye=body?(focus-.042*Math.max(0,1-(zoom-.498)/2))*(body===2?.936:1):focus
+ let eye=body?(focus-.042*Math.max(0,1-(zoom-.498)/2))*(body%2===0?.936:1):focus
  gl.uniform4f(uni,angle,scale*h/w,scale,sheetView?.961:eye*(1+(data.values[11]-50)*.00094)+zoom*.007+(zoom<.6&&data.values[12]===2?.032:0))
  gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
 }
 function rebuild(){
  let a=data.values,p=base.slice(),norm=new Float32Array(3*N),colors=new Float32Array(3*N)
- if(data.body){let shift=studies[data.body];for(let i=0;i<p.length;i++)p[i]+=shift[i]}
+ if(data.body){let shift=studies[data.body%2?1:2];for(let i=0;i<p.length;i++)p[i]+=shift[i]}
  morphs.forEach((d,k)=>{let s=(a[k]-50)*.000002;for(let i=0;i<d.length;i+=4){let j=(d[i]&65535)*3;p[j]+=d[i+1]*s;p[j+1]+=d[i+2]*s;p[j+2]+=d[i+3]*s}})
+ // Warp the complete head with its attached features in rest space.
+ if(data.body>=3)for(let i=0;i<p.length;i+=3){
+   let x=base[i]*100,y=base[i+1]*100,z=base[i+2]*100
+   if(y<151)continue
+   let h=Math.min(1,(y-151)/11),eye=Math.exp(-(((Math.abs(x)-3.45)/2.8)**2+((y-174.2)/2.1)**2))*Math.max(0,Math.min(1,z/5))
+   let jaw=Math.exp(-(((y-165)/4.7)**2)),nose=Math.exp(-((x/1.8)**2+((y-169.6)/2.6)**2))
+   let center=data.body===3?1.685:1.577
+   p[i]+=eye*(x-Math.sign(x)*3.32)*.0027;p[i]*=1+h*(.147-jaw*(data.body===3?.137:.128))
+   p[i+1]+=(p[i+1]-center)*h*.082+eye*(y-173.84)*.010
+   p[i+2]=p[i+2]*(1+.09*h)-nose*.013*Math.max(0,Math.min(1,z/6))
+ }
  let palette=[skin[a[14]],hair[a[15]],'bfae9f',eyes[a[16]],'21191a','ac605b',fabric[a[17]],'493329','cb994b','302f32','f7c46b','ffffff'].map(rgb)
  gl.uniform3fv(gl.getUniformLocation(program,'cloth'),palette[6]);gl.uniform3fv(gl.getUniformLocation(program,'skin'),palette[0])
  for(let i=0;i<N;i++)colors.set(palette[data.body&&data.values[12]===0&&base[3*i+1]>1.65&&zones[i]===0?1:zones[i]&127],3*i)
@@ -367,7 +399,7 @@ function mixPanel(){
  })
 }
 function ui(){
- for(let [i,id] of ['fantasy','male','female'].entries())$(id).classList.toggle('active',(data.body||0)===i)
+ for(let [i,id] of ['fantasy','male','female','animeM','animeF'].entries())$(id).classList.toggle('active',(data.body||0)===i)
  $('portraits').hidden=!!data.body;$('portraits').style.display=data.body?'none':'flex'
  names[17]=data.body?'Ropa':'Túnica'
  $('name').value=data.name;$('title').textContent=data.name;$('tabs').replaceChildren();$('fields').replaceChildren()
@@ -385,7 +417,7 @@ function matchView(){
  tab=data.body?1:0;angle=data.body?0:-.27;show(!data.body)
 }
 let editingName=false;$('name').onblur=()=>editingName=false;$('name').oninput=e=>{if(!editingName)snapshot();editingName=true;$('title').textContent=data.name=e.target.value}
-for(let [id,key] of ['fantasy','male','female'].entries())$(key).onclick=()=>{
+for(let [id,key] of ['fantasy','male','female','animeM','animeF'].entries())$(key).onclick=()=>{
  if((data.body||0)===id)return
  snapshot()
  // Swap complete base presets only on first entry, then preserve each edited look.
@@ -438,7 +470,7 @@ function sheet(){
  ctx.fillStyle=bg;ctx.fillRect(0,0,1800,1200)
  sheetView=true;lighting=0
  try{
-  for(let id of [1,2]){
+  for(let id of (original.body>=3?[3,4]:[1,2])){
    data={body:id,values:original.body===id?original.values:looks[id]||bodyValues(id)}
    angle=0;rebuild()
    function place(x,y,h,turn){
@@ -449,9 +481,9 @@ function sheet(){
      ctx.save();ctx.translate(x,y+h*.986);ctx.scale(1,.082);ctx.fillStyle=shadow;ctx.fillRect(-w,-w,w*2,w*2);ctx.restore()
      ctx.drawImage(canvas,x-w/2,y,w,h)
    }
-   place(id===1?290:876,-10,1220,0)
-   place(1310,id===1?0:595,591,-Math.PI/2)
-   place(1625,id===1?0:595,591,Math.PI)
+   place(id%2===1?290:876,-10,1220,0)
+   place(1310,id%2===1?0:595,591,-Math.PI/2)
+   place(1625,id%2===1?0:595,591,Math.PI)
   }
  }finally{data=original;angle=rotation;lighting=previous;sheetView=false;rebuild()}
  $('sheet').showModal()

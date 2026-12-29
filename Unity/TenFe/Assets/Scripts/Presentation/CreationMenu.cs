@@ -11,7 +11,7 @@ namespace TenFe
         static readonly string[] tabs={"Rostro","Cuerpo","Estilo","Mezcla"};
         static readonly string[] forms={"Vigía del alba","Heraldo de ceniza","Oráculo del ocaso"};
         static readonly string[] lights={"Estudio","Ocaso","Día"};
-        static readonly string[] bases={"Fantasía","Masculino","Femenino"};
+        static readonly string[] bases={"Fantasía","Masculino","Femenino","Anime · Hombre","Anime · Mujer"};
         Appearance mixBase;
         int form,faceMix,bodyMix,lighting;
         Light keyLight;
@@ -43,7 +43,7 @@ namespace TenFe
         }
         public void Begin()
         {
-            draft=game.Progress.appearance?.Copy() ?? Appearance.Base(1,"Peregrino");
+            draft=game.Progress.appearance?.Copy() ?? Appearance.Base(3,"Peregrino");
             closeUp=draft.body==0;tab=closeUp?0:1;yaw=0;
             note="Solo cambia la apariencia";
             if(preview==null)
@@ -87,7 +87,7 @@ namespace TenFe
         void Render()
         {
             float height=closeUp?1.742f:.95f;
-            if(draft.body!=0)height=(closeUp?1.67f:.914f)*(draft.body==2?.936f:1f);
+            if(draft.body!=0)height=(closeUp?1.67f:.914f)*(draft.body%2==0?.936f:1f);
             camera.backgroundColor=draft.body!=0?new Color(.43f,.42f,.41f):new Color(.105f,.135f,.145f);
             camera.transform.position=new Vector3(0,1000+height*(1+(draft.values[11]-50)*.00094f),2.4f);
             camera.transform.rotation=Quaternion.Euler(0,180,0);
@@ -180,7 +180,7 @@ namespace TenFe
             if(dirty && e.type==EventType.Repaint)Render();
             GUI.DrawTexture(area,image);
             for(int i=0;i<bases.Length;i++)
-                if(GUI.Button(new Rect(x+549+i*139,y+10,136,36),bases[i],draft.body==i?t.PrimaryButton:t.Button)&&draft.body!=i)
+                if(GUI.Button(new Rect(x+549+(i%3)*139,y+10+i/3*40,136,36),bases[i],draft.body==i?t.PrimaryButton:t.Button)&&draft.body!=i)
                 {draft=Appearance.Base(i,draft.name);tab=1;closeUp=false;yaw=0;ResetMix();Refresh();}
             if(GUI.Button(new Rect(x+982,y+10,146,36),lights[lighting],t.Button))
             {lighting=(lighting+1)%3;dirty=true;}

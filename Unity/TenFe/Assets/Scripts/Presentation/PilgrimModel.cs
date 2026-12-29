@@ -16,7 +16,7 @@ namespace TenFe
         public static int Max(int i) => i<12 ? 100 : i==12 ? 3 : i==13 || i==18 ? 1 : 5;
         public bool Valid()
         {
-            if(version!=1 || body<0 || body>2 || name==null || name.Length>20 || values==null || values.Length!=19) return false;
+            if(version!=1 || body<0 || body>4 || name==null || name.Length>20 || values==null || values.Length!=19) return false;
             for(int i=0;i<19;i++) if(values[i]<0 || values[i]>Max(i)) return false;
             return true;
         }
@@ -25,6 +25,8 @@ namespace TenFe
         {
             var look=new Appearance {body=type,name=title};
             if(type!=0)look.values=new[]{type==2?38:63,50,50,50,46,50,50,50,50,50,50,50,0,0,1,0,3,0,0};
+            if(type==3)look.values=new[]{67,44,43,56,40,47,67,38,59,54,50,50,1,0,1,0,0,2,0};
+            if(type==4)look.values=new[]{31,54,35,63,36,45,42,30,66,41,46,50,3,0,0,4,4,3,0};
             return look;
         }
         static readonly int[][] Forms={
@@ -102,12 +104,29 @@ namespace TenFe
             Array.Copy(rest,points,rest.Length);
             activeBase=look.body;
             if(activeBase>0)
-                for(int i=0;i<points.Length;i++)points[i]+=studies[activeBase-1][i];
+                for(int i=0;i<points.Length;i++)points[i]+=studies[(activeBase-1)%2][i];
             if(bind!=null) UpdateArmPose();
             for(int i=0;i<morphs.Length;i++)
             {
                 float amount=(a[i]-50)*.02f;
                 foreach(var change in morphs[i])points[change.id]+=amount*change.offset;
+            }
+            if(activeBase>=3)
+            {
+                float Square(float v)=>v*v;
+                for(int i=0;i<points.Length;i++)
+                {
+                    Vector3 r=rest[i]*100;
+                    if(r.y<151)continue;
+                    float h=Mathf.Clamp01((r.y-151)/11);
+                    float eye=Mathf.Exp(-Square((Mathf.Abs(r.x)-3.45f)/2.8f)-Square((r.y-174.2f)/2.1f))*Mathf.Clamp01(r.z/5);
+                    float jaw=Mathf.Exp(-Square((r.y-165)/4.7f));
+                    float nose=Mathf.Exp(-Square(r.x/1.8f)-Square((r.y-169.6f)/2.6f));
+                    points[i].x+=eye*(r.x-Mathf.Sign(r.x)*3.32f)*.0027f;
+                    points[i].x*=1+h*(.147f-jaw*(activeBase==3?.137f:.128f));
+                    points[i].y+=(points[i].y-(activeBase==3?1.685f:1.577f))*h*.082f+eye*(r.y-173.84f)*.010f;
+                    points[i].z=points[i].z*(1+.09f*h)-nose*.013f*Mathf.Clamp01(r.z/6);
+                }
             }
             var shades=new[]{palette[0][a[14]],palette[1][a[15]],"bfae9f",palette[2][a[16]],"21191a","ac605b",
                 palette[3][a[17]],"493329","cb994b","302f32","f7c46b","ffffff"};

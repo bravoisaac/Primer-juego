@@ -1,14 +1,36 @@
 Shader "TenFe/Pilgrim"
 {
- Properties { _MainTex ("UV",2D)="white" {} _FiberTex ("Fibers",2D)="white" {} _Skin ("Skin",Color)=(1,1,1,1) _Cloth ("Cloth",Color)=(.2,.3,.3,1) }
+ Properties { _Study ("Base", Float)=0 _Cropped ("Short", Float)=0 _TintStrength ("Tint", Float)=0 _Hair ("Hair",Color)=(0,0,0,1) _MainTex ("UV",2D)="white" {} _FiberTex ("Fibers",2D)="white" {} _Skin ("Skin",Color)=(1,1,1,1) _Cloth ("Cloth",Color)=(.2,.3,.3,1) }
  SubShader {
  Tags { "RenderType"="Opaque" }
  Cull Off
  CGPROGRAM
- #pragma surface surf Standard fullforwardshadows addshadow
+ #pragma surface surf Standard fullforwardshadows addshadow vertex:vert
  #pragma target 3.0
- struct Input { float4 color:COLOR; float2 uv_MainTex; float2 uv2_FiberTex; };
- fixed4 _Skin, _Cloth;
+ struct Input { float3 worldNormal; float restDepth; float4 color:COLOR; float2 uv_MainTex; float2 uv2_FiberTex; };
+ fixed4 _Skin, _Cloth, _Hair;
+ float _Study,_Cropped,_TintStrength;
+ void vert(inout appdata_full v,out Input o){
+   UNITY_INITIALIZE_OUTPUT(Input,o);
+   o.restDepth=v.texcoord2.x;
+ }
+ float3 studio(float2 uv,float depth){
+   float x=abs(uv.x)*100,y=uv.y*100,z=depth*100;
+   if(_Cropped>.5 && y>lerp(166.7,179.25,smoothstep(-4,7.85,z)))return _Hair.rgb;
+   float neck=lerp(148.5,143.8,smoothstep(-3,6,z))+.047*x*x;
+   float strap=min(21.4,16.4+.078*pow(max(0,144-y),1.78));
+   if(y>neck || (y>120 && x>strap) || x>26 || y<76.3+.055*x)return _Skin.rgb;
+   float3 gray=float3(.236,.222,.218),gold=float3(.99,.74,.37);
+   #ifndef UNITY_COLORSPACE_GAMMA
+   gray=GammaToLinearSpace(gray);
+   gold=GammaToLinearSpace(gold);
+   #endif
+   if(_Study>2.5){
+     if(abs(y-102)<.55 || abs(y-77.8-.055*x)<.32)return gold;
+     return _Cloth.rgb*(y<102?.49:1.1);
+   }
+   return lerp(gray,_Cloth.rgb,_TintStrength)*(y<102?.84:1);
+ }
  float3 dress(float2 xy,float3 base) {
    float x=abs(xy.x)*100,y=xy.y*100;
    float3 gold=GammaToLinearSpace(float3(.81,.59,.29)), leather=GammaToLinearSpace(float3(.255,.16,.115));
@@ -49,8 +71,13 @@ Shader "TenFe/Pilgrim"
    return lerp(gold,_Cloth.rgb*(.86+.14*cos(.37*x)),smoothstep(.32-aa,.32+aa,seam));
  }
  void surf(Input IN,inout SurfaceOutputStandard o){
-   o.Albedo=IN.color.a<.5 ? IN.color.rgb : dress(IN.uv_MainTex,IN.color.rgb);
+   o.Albedo=IN.color.a<.5 ? IN.color.rgb : (_Study>.5 ? studio(IN.uv_MainTex,IN.restDepth) : dress(IN.uv_MainTex,IN.color.rgb));
    o.Smoothness=IN.color.a<.5 ? .4 : .22;
+   if(_Study>2.5){
+     float k=dot(normalize(IN.worldNormal),normalize(float3(-.52,.8,.65)));
+     o.Emission=o.Albedo*(float3(.33,.28,.35)+.25*smoothstep(.04,.09,k)+.12*smoothstep(.58,.63,k));
+     o.Albedo*=.35;
+   }
    float zone=IN.color.a*32;
    if(abs(zone-1)<.4 && IN.uv2_FiberTex.y>.001){
      float u=IN.uv2_FiberTex.x;

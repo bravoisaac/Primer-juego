@@ -215,6 +215,12 @@ namespace TenFe
                 float delta=0;
                 for(int i=0;i<before.Length;i++) delta=Mathf.Max(delta,(before[i]-after[i]).magnitude);
                 Check(delta>.01f && study.mesh.triangles.Length<=180000,"Jaw deforms without exceeding the character budget");
+                var male=Appearance.Base(3,"Sol");
+                var female=Appearance.Base(4,"Luna");
+                study.Set(male);
+                float tall=study.mesh.bounds.size.y;
+                study.Set(female);
+                Check(tall-study.mesh.bounds.size.y>.07f && female.Copy().body==4 && male.Valid() && female.Valid(),"Anime profiles preserve distinct proportions");
             }
             game.SetPaused(false);
             Finish();
