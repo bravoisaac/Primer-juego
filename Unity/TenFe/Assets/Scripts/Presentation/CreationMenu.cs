@@ -11,7 +11,7 @@ namespace TenFe
         static readonly string[] tabs={"Rostro","Cuerpo","Estilo","Mezcla"};
         static readonly string[] forms={"Vigía del alba","Heraldo de ceniza","Oráculo del ocaso"};
         static readonly string[] lights={"Estudio","Ocaso","Día"};
-        static readonly string[] bases={"Fantasía","Masculino","Femenino","Anime · Hombre","Anime · Mujer"};
+        static readonly string[] bases={"Fantasía","Masculino","Femenino","Anime · Hombre","Anime · Mujer","Aren · Sol","Nara · Luna","Umbría"};
         Appearance mixBase;
         int form,faceMix,bodyMix,lighting;
         Light keyLight;
@@ -30,6 +30,7 @@ namespace TenFe
             game=session;
             var saved=game.Progress.appearance;
             if(saved!=null && saved.Valid()) Apply(saved);
+            else if(saved==null) Apply(Appearance.Base(7,"Umbría"));
         }
         void Apply(Appearance a)
         {
@@ -43,7 +44,7 @@ namespace TenFe
         }
         public void Begin()
         {
-            draft=game.Progress.appearance?.Copy() ?? Appearance.Base(3,"Peregrino");
+            draft=game.Progress.appearance?.Copy() ?? Appearance.Base(7,"Umbría");
             closeUp=draft.body==0;tab=closeUp?0:1;yaw=0;
             note="Solo cambia la apariencia";
             if(preview==null)
@@ -83,11 +84,12 @@ namespace TenFe
             return Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(x,y+39,440,18),value,0,100,theme.Slider,theme.Thumb));
         }
         GameObject subject;
-        void Refresh(){preview.Set(draft);dirty=true;}
+        void Refresh(){if(draft.body==7 && tab>1)tab=0;preview.Set(draft);dirty=true;}
         void Render()
         {
             float height=closeUp?1.742f:.95f;
-            if(draft.body!=0)height=(closeUp?1.67f:.914f)*(draft.body%2==0?.936f:1f);
+            if(draft.body==7)height=closeUp?1.58f:.86f;
+            else if(draft.body!=0)height=(closeUp?1.67f:.914f)*(draft.body%2==0?.936f:1f);
             camera.backgroundColor=draft.body!=0?new Color(.43f,.42f,.41f):new Color(.105f,.135f,.145f);
             camera.transform.position=new Vector3(0,1000+height*(1+(draft.values[11]-50)*.00094f),2.4f);
             camera.transform.rotation=Quaternion.Euler(0,180,0);
@@ -128,7 +130,7 @@ namespace TenFe
             t.Text(new Rect(x,y,540,44),"FORJA DEL PEREGRINO",t.Section);
             draft.name=GUI.TextField(new Rect(x,y+52,305,36),draft.name,20);
             if(GUI.Button(new Rect(x+320,y+52,160,36),"Importar",t.Button))Import();
-            for(int i=0;i<tabs.Length;i++)
+            for(int i=0;i<(draft.body==7?2:tabs.Length);i++)
                 if(GUI.Button(new Rect(x+i*122,y+103,116,39),tabs[i],i==tab?t.PrimaryButton:t.Button))
                 {tab=i;closeUp=i!=1;dirty=true;ResetMix();}
             if(tab==3)
@@ -180,8 +182,8 @@ namespace TenFe
             if(dirty && e.type==EventType.Repaint)Render();
             GUI.DrawTexture(area,image);
             for(int i=0;i<bases.Length;i++)
-                if(GUI.Button(new Rect(x+549+(i%3)*139,y+10+i/3*40,136,36),bases[i],draft.body==i?t.PrimaryButton:t.Button)&&draft.body!=i)
-                {draft=Appearance.Base(i,draft.name);tab=1;closeUp=false;yaw=0;ResetMix();Refresh();}
+                if(GUI.Button(new Rect(x+549+(i==7?0:i<3?i:i-3)*143,y+10+(i==7?80:i<3?0:40),140,36),bases[i],draft.body==i?t.PrimaryButton:t.Button)&&draft.body!=i)
+                {draft=Appearance.Base(i,(draft.name=="Umbría"||draft.name=="Aren"||draft.name=="Nara"||draft.name=="Peregrino")?(i==7?"Umbría":i==5?"Aren":i==6?"Nara":"Peregrino"):draft.name);tab=1;closeUp=false;yaw=0;ResetMix();Refresh();}
             if(GUI.Button(new Rect(x+982,y+10,146,36),lights[lighting],t.Button))
             {lighting=(lighting+1)%3;dirty=true;}
             if(GUI.Button(new Rect(x+540,y+610,165,46),"Girar -",t.Button)){yaw-=45;dirty=true;}

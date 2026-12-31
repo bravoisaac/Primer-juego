@@ -14,6 +14,38 @@ Shader "TenFe/Pilgrim"
    UNITY_INITIALIZE_OUTPUT(Input,o);
    o.restDepth=v.texcoord2.x;
  }
+float3 uniformColor(float3 p,float3 dye,float3 baseColor,bool sun){
+ float x=abs(p.x),y=p.y;
+ float3 gold=float3(.99,.73,.35),dark=float3(.125,.109,.165),ivory=float3(.96,.89,.75);
+ #ifndef UNITY_COLORSPACE_GAMMA
+ gold=GammaToLinearSpace(gold);
+ dark=GammaToLinearSpace(dark);
+ ivory=GammaToLinearSpace(ivory);
+ #endif
+ if(y>155.)return baseColor;
+ float boot=y+.48*abs(x-12.);
+ if(boot<40.)return abs(boot-38.)<.87||abs(boot-34.)<.4||abs(y-8.)<.6?gold:dark*(1.4+.18*cos(y*.76));
+ if(x>30.&&y<122.){
+   float hand=y-.57*(x-38.);
+   if(hand<90.)return baseColor;
+   if(hand<114.)return abs(hand-112.)<1.4||abs(hand-93.)<.8||abs(hand-101.-3.*sin(p.z*.51))<.46?gold:dark*1.48;
+   return dye;
+ }
+ if(y<87.)return dark;
+ float belt=y+(sun?-.16:.17)*p.x;
+ if(belt<106.&&belt>99.)return abs(belt-102.5)>2.65||x+abs(belt-102.5)<2.8?gold:dark;
+ if(y<101.)return abs(y-90.-.34*x)<.66?gold:dye*.8;
+ float neck=y-(sun?.55*x:.39*x);
+ float r=length(float2(x,y-131.));
+ if(p.z>0.&&r<5.2){
+   if(sun)return r<1.85||abs(r-3.8)<.53?gold:dark;
+   return length(float2(p.x+1.4,y-132.))>3.45&&r<4.6?ivory:dark;
+ }
+ if(abs(neck-134.)<.83||abs(neck-131.)<.32||abs(y-153.)<.63)return gold;
+ if(neck>134.)return sun?float3(.58,.16,.12):ivory;
+ if(abs(x-1.8)<.34||abs(x-.46*(y-106.))<.34)return gold;
+ return dye*(.89+.11*cos(.5*x));
+}
  float3 studio(float2 uv,float depth){
    float x=abs(uv.x)*100,y=uv.y*100,z=depth*100;
    if(_Cropped>.5 && y>lerp(166.7,179.25,smoothstep(-4,7.85,z)))return _Hair.rgb;
@@ -70,10 +102,27 @@ Shader "TenFe/Pilgrim"
    float aa=clamp(fwidth(x)*.52,.035,.32);
    return lerp(gold,_Cloth.rgb*(.86+.14*cos(.37*x)),smoothstep(.32-aa,.32+aa,seam));
  }
+ sampler2D _MainTex;
  void surf(Input IN,inout SurfaceOutputStandard o){
+   if(_Study>6.5){
+     float3 pigment=tex2D(_MainTex,IN.uv_MainTex).rgb;
+     o.Albedo=pigment*.73;
+     o.Emission=pigment*.27;
+     o.Smoothness=.19;
+     return;
+   }
    o.Albedo=IN.color.a<.5 ? IN.color.rgb : (_Study>.5 ? studio(IN.uv_MainTex,IN.restDepth) : dress(IN.uv_MainTex,IN.color.rgb));
    o.Smoothness=IN.color.a<.5 ? .4 : .22;
    if(_Study>2.5){
+     if(_Study>4.5 && (IN.color.a>.5 || IN.uv_MainTex.y<.1))
+       o.Albedo=uniformColor(float3(-IN.uv_MainTex.x,IN.uv_MainTex.y,IN.restDepth)*100,_Cloth.rgb,o.Albedo,_Study<5.5);
+     if(IN.color.a>.5 && IN.uv_MainTex.y>1.51 && IN.restDepth>.03){
+       float2 q=abs(IN.uv_MainTex)*100;
+       float socket=length((q-float2(3.38,174.05))/float2(2.36,1.37));
+       o.Albedo*=lerp(float3(.59,.47,.49),float3(1,1,1),smoothstep(.26,1.48,socket));
+       float2 bridge=(q-float2(1.05,171.5))*float2(1.55,.58);
+       o.Albedo*=1-.12*exp(-dot(bridge,bridge));
+     }
      float k=dot(normalize(IN.worldNormal),normalize(float3(-.52,.8,.65)));
      o.Emission=o.Albedo*(float3(.33,.28,.35)+.25*smoothstep(.04,.09,k)+.12*smoothstep(.58,.63,k));
      o.Albedo*=.35;

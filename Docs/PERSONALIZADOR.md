@@ -1,5 +1,35 @@
 # Forja del peregrino
 
+## Umbría
+
+La base 7 usa v03. Para recuperar las medidas neutras elige Umbría y Restablecer. Consulta Art3D/Heroina/v03/LEEME.md y Cotas.md. Las notas de v02 documentan la versión archivada.
+
+La versión v02 usa las tablas de medidas facilitadas por el usuario. Para ver la forma neutra, selecciona Umbría y pulsa Restablecer. Los ajustes guardados pueden alterar las dimensiones. La comprobación del FBX articulado está en Art3D/Heroina/v02/Cotas.md.
+
+La base 7 se abre por defecto si no hay perfil guardado. Elige Umbría · Protagonista para cambiar desde otra base. Rostro y Cuerpo ofrecen seis ajustes cada uno. El peinado y la ropa son fijos. El atlas incluye la mirada y parte del sombreado. No hay parpadeo ni gestos faciales animados. Ver lámina muestra cuatro ángulos del mismo personaje.
+
+Consulta Art3D/Heroina/v01/LEEME.md para reconstruir el modelo y distinguir el esqueleto exportado del controlador del juego.
+
+## Aren y Nara
+
+La versión v02 se inspira en el retrato cobrizo aportado por el usuario para este proyecto. No se incluye la imagen de referencia en la distribución. Los scripts ahora escriben en Art3D/Protagonistas/v02. Se mantiene v01 como archivo histórico. Nara usa los índices 6 de cabello e iris. Para recuperar los nuevos valores desde un perfil antiguo, exporta primero tus ajustes y pulsa Restablecer con Nara seleccionada. Los tonos anteriores mantienen sus índices. Aren tiene 54448, 29946 y 13611 triángulos en sus tres niveles de detalle y Nara tiene 57768, 31771 y 14442.
+
+En el editor selecciona Aren · Sol o Nara · Luna. Los perfiles usan body 5 y 6. El nombre y 19 parámetros quedan disponibles. Los personajes derivan de Peregrino y de la referencia de proporciones del usuario, con motivos originales de eclipse. El vestuario se pinta sobre el cuerpo. El editor usa un material procedural y el FBX una textura proyectada que repite el emblema detrás.
+
+Desde la raíz, ejecuta Blender con --background --factory-startup --disable-autoexec --python Tools/Blender/protagonistas.py y luego con Tools/Blender/revisar_protas.py. Requiere Node.js y el paquete Pilgrim.bytes. La generación escribe en Art3D/Protagonistas/v01, por lo que debes editar copias o cambiar la versión antes de regenerar. Usar solo con el código local revisado de creator.html.
+
+Los .blend incluyen tres niveles de detalle. Aren tiene 53248, 29285 y 13312 triángulos. Nara tiene 54688, 30078 y 13671. Los FBX incluyen el nivel principal, UV, textura incrustada y 12 claves relativas, sin esqueleto ni animaciones. La animación y colisión del juego siguen dependiendo del controlador de Unity. Verificar deformaciones, materiales y rendimiento tras activar Unity.
+
+Referencias técnicas consultadas en el manual de Blender sobre [claves de forma](https://docs.blender.org/manual/id/dev/animation/shape_keys/introduction.html) y [reducción de mallas](https://docs.blender.org/manual/id/5.1/modeling/modifiers/generate/decimate.html). Se comprobó MCP con una escena temporal en 127.0.0.1 y uv 0.14.0 sin modificar la configuración.
+
+## Bases de estudio y anime
+
+Abre Personalizador.html en un navegador con WebGL 2. Selecciona Anime · Hombre o Anime · Mujer, ajusta el rostro y el cuerpo y elige pelo y colores. Ver lámina reúne las dos variantes del estilo elegido. Guardar conserva el perfil activo en el navegador. Usa Exportar para conservar cada personaje por separado.
+
+El campo body del JSON versión 1 admite fantasía (0 o ausente), estudio masculino y femenino (1 y 2) y anime masculino y femenino (3 y 4). Pilgrim.bytes incluye tras las fibras dos matrices de desplazamientos XYZ de 16 bits por vértice. Las variantes anime deforman estas bases en memoria y aplican sombras escalonadas. No requieren instalar Blender para jugar.
+
+La imagen facilitada por el usuario se utilizó como guía visual de postura, ropa y vistas para este proyecto, sin redistribuirla. Los modelos proceden de la malla de Peregrino. La lámina Anime.png se generó en WebGL. La iluminación del material de Unity puede diferir y queda pendiente verificarla dentro del juego.
+
 ## Mezclar y comparar
 
 Los tres retratos cargan un arquetipo completo. Para conservar el peinado y los colores, abre **Mezcla**, elige un destino y cambia los porcentajes de rostro y cuerpo por separado. Al 0 % conservas la forma que tenías al empezar la mezcla. Al 100 % usas los seis controles de esa región del destino. Cambiar el destino o volver a la pestaña toma la forma actual como punto de partida. Se guardan las proporciones resultantes en los 19 valores del formato anterior.

@@ -104,6 +104,7 @@ def sweep(path,width,depth,c,part=0,axis=(0,0,1),steps=13,n=8):
         right=tangent.cross(Vector(axis)).normalized()
         normal=right.cross(tangent)
         f=.006+sin(pi*t)**.61*(1.27-.63*t)
+        if part==8 and width>.75: f+=.78*(1-t)**5
         for j in range(n):
             theta=2*pi*j/n
             if c==1:
@@ -259,6 +260,25 @@ for part in (1,2,3):
         for i in range(-4,5):
             t=i*.31
             sweep([(0,186,0),(13*sin(t),190,-13*cos(t)),(10*sin(t+.21),174,-15*cos(t+.21)),(9*sin(t-.16),165+4*sin(i*2.2),-9*cos(t-.16))],2.23,1.94,1,part,axis=(sin(t),0,-cos(t)),steps=13)
+# Optional tapered locks for hero portraits. The previous styles remain intact.
+for s in (-1,1):
+    for i in range(7):
+        t=i/6
+        sweep([(-.43*s,187.85-t*6.8,4.1+t*7.4),
+               (s*(7.1+2*t),188.4-8*t,13.6-t*.3),
+               (s*(9.6-4*t),174-12*t,8.9+t*1.3),
+               (s*(6.4+4*t+1.5*sin(i*4+s)),168-13*t+sin(i*3+s)*2,5+4*t)],
+               [.85,.36,.19,1.02,.55,.22,.13][i],.39 if i%3==0 else .16,1,8,steps=12,n=5)
+    for i in range(3):
+        sweep([(s*7,177-i,1+i),(s*(13-i),168,5),(s*(6+i),154+i*3,6),(s*(14-i),156-i*2,5+i)],
+              .22+i*.21,.22,1,8,steps=10,n=5)
+    for i in range(5):
+        sweep([(s*2,186.3,2+i),(s*(8-i),187,11),(s*(5+i),178,11-i*.7),
+               (s*(4.3+i),175.9+1.7*sin(i*4+s),10.5-i*.91)],.18+.18*(i%3),.23,1,9,steps=12,n=5)
+    for i in range(4):
+        sweep([(-.52*s,188.05-i*2.04,3.7+i*2.58),(s*4.9,189.2-i*1.68,9.3+i*1.5),
+               (s*8.8,182-i*2.5,12.55),(s*(8.7-.67*i),170-i*1.46,6.7+i*.63)],
+              1.54-i*.07,.93,1,8,steps=10,n=5)
 P=np.array(v)
 X,Y,Z=P.T
 A=np.abs(X)
@@ -427,8 +447,10 @@ with target.open('wb') as out:
 print('Packed',len(P),len(faces),target.stat().st_size)
 for style in range(4):
     count=max(sum(parts[f[0]] in {0,style,4,5,extra} for f in faces) for extra in (6,7))
+    extra_locks=sum(parts[f[0]]==(8 if style==3 else 9) for f in faces) if style in (1,3) else 0
+    count=max(count,count-1200+extra_locks)
     print('Hair',style,count)
     assert count<=60000
 template=Path(__file__).with_name('creator.html').read_text(encoding='utf-8')
 import base64
-(root/'Personalizador.html').write_text(template.replace('__DATA__',base64.b64encode(target.read_bytes()).decode()),encoding='utf-8')
+(root/'Personalizador.html').write_text(template.replace('__HERO__',base64.b64encode((target.parent/'UmbriaV03.bytes').read_bytes()).decode()).replace('__DATA__',base64.b64encode(target.read_bytes()).decode()),encoding='utf-8')

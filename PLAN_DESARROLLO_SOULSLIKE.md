@@ -90,6 +90,20 @@ Quedan fuera sin autorización explícita: mundo abierto, multijugador, contenid
 
 ### Fase 4. Zona y presentación
 
+- [x] Reconstrucción de Umbría v03 con anillos de cuadriláteros, Mirror, claves y control de contornos según la ficha avanzada.
+
+- [x] Ajustar Umbría v02 a las tablas del usuario y comprobar el FBX articulado en posición neutra.
+
+- [x] Umbría v01 de 1,72 m con retrato, coleta, vestuario, 12 claves, tres LOD y FBX articulado reimportado.
+- [ ] Comprobar el movimiento de Umbría, los cambios de personaje, la cámara y el coste de renderizado en el ejecutable de Unity.
+
+- [x] Revisar los retratos de Aren y Nara, sus mechones y sus perfiles editables en v02.
+
+- [x] Aren y Nara editables, FBX reimportados y revisión de cuatro vistas por modelo.
+
+- [x] Dos variantes anime personalizables y dos bases de estudio, revisadas en WebGL.
+- [ ] Validar el material y las deformaciones durante el combate en Unity con licencia activa.
+
 - [x] Añadir mezcla independiente de rostro y cuerpo, retratos, comparación, tres luces y sombreado por peinado al editor local. Conservar perfiles de 19 valores.
 
 - [x] Refinar caras, cabello, prendas e iluminación de los tres arquetipos de la Forja. Revisar doce vistas en el navegador y validar los controles y perfiles JSON.
@@ -150,6 +164,18 @@ Requisito actual (2026-12-27) — Reactivar la licencia de Unity y ejecutar `Uni
 
 ## Mapa dinámico
 
+- Art3D/Heroina/v03 contiene el modelo, Cotas.md y las vistas. Tools/Blender/umbria_avanzada.py genera la geometría. umbria_rig_v03.py y medir_umbria_v03.py preparan y verifican el FBX. UmbriaV03.bytes alimenta la base 7 en ambas vistas.
+
+- Art3D/Heroina/v02/Cotas.md recoge las mediciones de Tools/Blender/medir_umbria.py. El editor y Unity leen UmbriaV02.bytes en la base 7. La versión anterior se conserva.
+
+- Art3D/Heroina/v01 contiene la protagonista. Tools/Blender/umbria.py construye la malla y el atlas. umbria_rig.py prepara una copia articulada. El navegador y PilgrimModel leen Umbria.bytes para el perfil 7.
+
+- Art3D/Protagonistas/v02/Renders/Rostros.png muestra los retratos WebGL. Revision.png reúne los FBX reimportados. rostros.py genera los grupos opcionales 8 y 9 para los protagonistas.
+
+- Tools/Blender/protagonistas.py usa sculpt de creator.html y Pilgrim.bytes. revisar_protas.py renderiza los FBX. Art3D/Protagonistas/v01 contiene originales, texturas, perfiles, exportaciones y renders.
+
+- El generador rostros.py añade dos formas a Pilgrim.bytes. Tools/Blender/creator.html y PilgrimModel.cs derivan los rostros anime. CreationMenu.cs y PilgrimSurface.shader presentan las variantes en Unity. Véase Art3D/Peregrino/Anime.png.
+
 - Forja 03. Tools/Blender/rostros.py calcula oclusión por estilo y coordenadas de fibra. creator.html incluye retratos, mezcla, luz y comparación con el último guardado. En Unity, PilgrimModel.cs carga los datos ampliados, CreationMenu.cs ofrece mezcla y luz, PilgrimSurface.shader interpreta las fibras y RuntimeSmoke comprueba la mezcla. Capturas en Art3D/Peregrino y respaldo anterior en Forja02.
 
 - Forja, revisión estética. Tools/Blender/rostros.py genera las curvas de pelo, ojos adaptados a la cara, cuello, joyas y marcas. El bit alto de zona identifica piezas superpuestas en creator.html y PilgrimModel.cs. PilgrimSurface.shader recibe el indicador en el alfa de vértice. Vistas en Art3D/Peregrino/Arquetipos.png y Personalizador.png. Respaldo previo en Art3D/Peregrino/Forja01.
@@ -183,6 +209,18 @@ Requisito actual (2026-12-27) — Reactivar la licencia de Unity y ejecutar `Uni
 - Riesgo: medio en lectura de animación, deformación de hombros/faldones, contacto fino de pies y rendimiento. Los clips pasan comprobaciones geométricas de huesos, pero los pesos siguen siendo aproximados; falta revisión artística/manual, IK de terreno y LOD. Aviso gráfico D3D11 intermitente y retorno de IA por obstáculos complejos siguen pendientes. Fuente GLB y rig inicial preservados. La compilación cotidiana conserva la escena guardada.
 
 ## Estado actual
+
+Umbría v03 es la base activa. Pasaron 48 comprobaciones de dimensiones sobre el FBX, la pose de prueba, los ocho renders, la apertura de la copia Mirror, el guardado WebGL y la compilación C#. La prueba de Unity termina con código 198 por falta de licencia. Los perfiles guardados pueden diferir de la pose neutra.
+
+Umbría v02 tiene 1,72 m en Blender métrico a escala 1. Se comprobaron los cortes de hombros, cadera y entrepierna, las alturas articulares, los pies y las dimensiones de cabeza sobre el FBX. Cuatro cotas internas del rostro orientan la textura. La validación en juego sigue pendiente por licencia de Unity.
+
+Umbría se ofrece por defecto si no hay apariencia guardada. Verificados ocho renders, una pose sobre el FBX reimportado, cambios de perfil, ajuste y recarga en Edge y compilación C# con Roslyn. Validar.ps1 se detiene por licencia de Unity, código 198. El controlador actual conserva sus cinco articulaciones y su colisión.
+
+Protagonistas v02 revisados en cuatro vistas. Aren tiene 54 448 triángulos y Nara 57 768. El guardado local y la compilación C# pasaron. Sigue pendiente la prueba en Unity con licencia válida.
+
+Aren y Nara añaden dos bases a las cinco anteriores. Probado el guardado en Edge, compilación C# y reimportación de FBX con 12 claves relativas. Pendiente validar en Unity por código 198. El ejecutable anterior se conserva.
+
+Personalizador local con cinco bases. Se revisaron frente, dorso, perfil y tres cuartos de ambos personajes anime y se probó guardar y recargar ajustes en Edge. C# compilado con Roslyn. Unity termina con código 198 antes de importar los cambios, sin licencia válida.
 
 - Forja 03 (2026-12-27). Generación Blender aprobada con 46 508–57 216 triángulos con barba y marcas. Chromium con SwiftShader pasó mezcla por región, luces, comparación, deshacer, persistencia, perfiles válidos e inválidos, giro y extremos. Revisadas doce vistas y tamaños de 390 × 844, 1120 × 780 y 1440 × 900. C# compilado por Roslyn. Unity sigue bloqueado por licencia 198. Falta validar materiales, luces, animación y rendimiento en juego.
 
@@ -227,6 +265,12 @@ Requisito actual (2026-12-27) — Reactivar la licencia de Unity y ejecutar `Uni
 
 | Fecha | Decisión | Motivo | Estado |
 |---|---|---|---|
+| 2026-12-29 | Usar contornos reales y secciones elípticas ajustadas a las tablas avanzadas | Conservar el volumen en perfil y separar las copias de edición y animación | Umbría v03 verificada en Blender y WebGL |
+| 2026-12-29 | Priorizar las tablas numéricas de medidas sobre las flechas de las láminas | Calibrar la base neutra y mantener los ajustes editables | FBX verificado |
+| 2026-12-29 | Conservar las formas previas y añadir Umbría con malla y atlas independientes | Adaptar las láminas de cuerpo y rostro sin modificar perfiles guardados | Verificado en Blender y Edge |
+| 2026-12-27 | Añadir cobre y turquesa como opciones nuevas y separar los mechones por estilo | Mantener las paletas de los perfiles guardados | Revisado en WebGL y Blender |
+| 2026-12-27 | Generar protagonistas desde la misma función de forma del editor y mantener los FBX separados del juego | Evitar perder perfiles y duplicar mallas de ejecución | Verificado en Blender y Edge |
+| 2026-12-27 | Compartir la malla y deformar la cabeza y sus accesorios para las dos variantes anime | Conservar los controles y perfiles existentes | Verificado en WebGL, pendiente en Unity |
 | 2026-10-11 a 2026-10-14 | Trabajo previo en Unreal y modelos de paladines | Desarrollo histórico | Conservado; detalle completo en el plan histórico |
 | 2026-10-31 | Cambiar a Unity y comenzar una base nueva | Petición explícita del usuario, manteniendo temática de dioses | Confirmado |
 | 2026-10-31 | Usar Unity 6000.3.26f1 instalado y carpeta `Unity/TenFe` | Evitar instalaciones y conservar el trabajo anterior | Implementado |

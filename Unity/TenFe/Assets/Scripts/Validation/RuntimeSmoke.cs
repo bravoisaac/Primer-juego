@@ -221,6 +221,11 @@ namespace TenFe
                 float tall=study.mesh.bounds.size.y;
                 study.Set(female);
                 Check(tall-study.mesh.bounds.size.y>.07f && female.Copy().body==4 && male.Valid() && female.Valid(),"Anime profiles preserve distinct proportions");
+                var heroine=Appearance.Base(7,"Umbría");
+                study.Set(heroine);
+                Check(heroine.Valid() && Mathf.Abs(study.mesh.bounds.size.y-1.72f)<.01f && study.mesh.triangles.Length<180000,"Heroine import and scale");
+                study.Set(male);
+                Check(Mathf.Abs(study.mesh.bounds.size.y-tall)<.001f,"Restore original mesh after heroine");
             }
             game.SetPaused(false);
             Finish();

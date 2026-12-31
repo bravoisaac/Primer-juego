@@ -1,0 +1,533 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ten Fe · Forja del peregrino</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101416;color:#efe8d8;font:15px system-ui;--gold:#e3be7e;--line:#514839}main{margin:auto;max-width:1600px;display:grid;grid-template-columns:minmax(355px,36%) 1fr;min-height:100vh}
+aside{background:linear-gradient(130deg,#1c2122,#0f1214);padding:clamp(18px,3.2vw,55px);border-right:1px solid var(--line);z-index:1}small{font:12px system-ui;letter-spacing:3px;color:var(--gold)}h1,h2{font:normal clamp(25px,2.35vw,42px) Georgia;margin:13px 0 26px}h2{font-size:23px;margin:8px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--gold)}button,select,input[type=text]{background:#151a1b;border:1px solid var(--line);padding:11px;cursor:pointer;border-radius:3px}button:hover,button.active,select:hover{border-color:var(--gold);color:var(--gold);background:#30291e}
+nav,footer,.row{display:flex;gap:7px;margin:12px 0}nav button,footer button,.row>*{flex:1;min-width:0}nav button{padding:10px 3px;font-size:14px}label{display:block;margin:17px 0}output{float:right;font:15px Georgia;color:var(--gold)}input[type=range]{display:block;width:100%;height:6px;margin:12px 0;cursor:ew-resize}select{width:100%;margin-top:6px}
+section{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 51% 45%,#485151,#242d30 43%,#101416 78%)}canvas{width:100%;height:100%;touch-action:none;cursor:grab;position:absolute;inset:0}canvas:active{cursor:grabbing}
+.top,.bottom{position:absolute;left:0;width:100%;text-align:center;pointer-events:none}.top{top:5%}.bottom{bottom:4%;color:#b9bbb4;font-size:13px}.bottom button{pointer-events:auto;padding:9px 17px;margin:4px}.sigil{position:absolute;width:min(38vw,60vh);aspect-ratio:1;top:46%;left:50%;transform:translate(-50%,-50%);border:1px solid #b19b6855;border-radius:100%;box-shadow:0 0 0 9px #0001,0 0 0 10px #bb995533,0 0 75px #faad4522}
+#apply{background:#dbbd87;color:#161715;border-color:#e0bd7b;font-weight:600}#msg{font-size:13px;color:#ddc290;min-height:22px}hr{border:none;border-top:1px solid var(--line);margin:25px 0}
+.swatches{display:flex;gap:10px;margin:12px 0}.swatches button{width:32px;height:32px;border-radius:100%;border:2px solid #0006}.swatches button.active{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:740px){main{display:flex;flex-direction:column}section{order:-1;height:47vh;z-index:2}.top{display:none}.bottom{bottom:1%}.bottom span{display:none}.bottom button{padding:5px 11px}aside{padding:18px}h1{margin-bottom:12px}}
+@media(min-width:741px) and (max-height:850px){aside{padding:23px 30px}label{margin:11px 0}h1{margin:8px 0 16px}hr{margin:16px 0}input[type=range]{margin:9px 0}}
+.top h2{font-size:24px;letter-spacing:1.5px;text-shadow:0 1px 8px #000}
+section{background:radial-gradient(ellipse at 53% 41%,#79654e 0%,#394448 33%,#152127 61%,#090e12 95%)}
+.sigil{border-color:#dbb97080;box-shadow:0 0 0 6px #0001,0 0 0 7px #d9b47155,0 0 65px #ffb45038}
+.sigil:before,.sigil:after{content:"";position:absolute;inset:-7%;border-radius:50%;background:repeating-conic-gradient(#d7b67480 0deg .23deg,transparent .26deg 3deg);mask:radial-gradient(closest-side,transparent 84%,black 85%,black 92%,transparent 93%)}
+.sigil:after{inset:-13%;background:repeating-conic-gradient(#ebcc8b75 0deg .2deg,transparent .27deg 15deg)}
+.bottom span{background:#151919c9;padding:3px 10px}.bottom{bottom:2%}
+/* The portrait stays visible while editing. */
+main{grid-template-columns:clamp(393px,35vw,510px) 1fr;max-width:none}
+aside{background:linear-gradient(155deg,#1b282a,#0e1518 46%,#0c1013);padding:clamp(20px,3.7vh,42px) clamp(24px,2.4vw,46px);border-color:#5e5036}
+aside>small{font-size:11px;color:#dbc294}h1{font-size:clamp(26px,2.36vw,38px);margin:9px 0 18px}
+button,select,input[type=text]{border-color:#544c3d;background:#0d1519a8;border-radius:5px;padding:10px 12px;font-size:14px}
+#name{flex:1.8;background:transparent;border-width:0 0 1px;border-radius:0;padding-left:3px;font-size:18px;font-family:Georgia}
+nav{gap:0;border-bottom:1px solid var(--line);margin:15px 0}
+nav button{border:none;border-radius:0;background:none;font-size:13px;padding:10px 2px;color:#bcc3c2}
+nav button.active,nav button:hover{background:linear-gradient(0deg,#dab57216,transparent);box-shadow:inset 0 -2px var(--gold)}
+label{font-size:14px;margin:15px 0}input[type=range]{appearance:none;cursor:pointer;display:block;height:17px;margin:3px 0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#e3be7e var(--pos),#4e5554 var(--pos));border-radius:2px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:#f0d097;transform:rotate(45deg);border:2px solid #8b7045;margin-top:-5px;box-shadow:0 0 0 2px #142023}
+input[type=range]::-moz-range-track{height:3px;background:#5e6764}
+input[type=range]::-moz-range-progress{background:var(--gold)}
+#portraits{display:flex;gap:9px;margin:16px 0 10px}
+#portraits button{flex:1;position:relative;overflow:hidden;height:clamp(82px,11vh,124px);background:radial-gradient(ellipse,#435556,#182327);padding:0}
+#portraits img{width:100%;height:100%;object-fit:cover;object-position:50% 29%;transform:translateY(-5%)}
+#portraits span{position:absolute;bottom:0;left:0;right:0;padding:16px 0 5px;background:linear-gradient(transparent,#070e12f5);font:15px Georgia;color:#f3e9d7}
+#portraits button.active{box-shadow:0 0 0 1px #ddb477}
+#preset{position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden;pointer-events:none}
+hr{margin:16px 0;border-color:#524b3d}footer{margin:9px 0}#msg{color:#a5b1af;font-size:12px}
+section{background:radial-gradient(ellipse at 52% 42%,#827055 0%,#344446 40%,#142126 62%,#070e12 90%)}
+section:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 78%,#050b0fcd 100%)}
+section[data-scene="1"]{background:radial-gradient(ellipse at 51% 48%,#ab693d,#422928 49%,#120f13 79%)}
+section[data-scene="2"]{background:radial-gradient(ellipse at 51% 48%,#78838a,#414d59 55%,#1d2731 92%)}
+.top{top:3.5%;z-index:1}.top small{font-size:10px;letter-spacing:2px}.top h2{font-weight:normal;font-size:22px;max-width:50%;margin:6px auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bottom{z-index:2;bottom:3%}.bottom button{background:#0c1417c9;border-color:#837153;border-radius:20px;padding:9px 18px}.bottom span{display:inline-block;background:none;color:#eee3d4;margin-top:5px}
+.viewtools{position:absolute;left:3%;right:3%;top:3.6%;display:flex;justify-content:space-between;pointer-events:none;z-index:3}
+.viewtools button{pointer-events:auto;color:#f0d6a6;border-color:#887455;font:13px system-ui;background:#0c1417b8;padding:8px 12px;touch-action:none;user-select:none}
+#compare.active{background:#d7b87d;color:#0d1314}
+#fields p{color:#b6c3c1;line-height:1.55;font-size:14px}
+@media(max-height:850px){aside{padding:17px 25px}label{margin:8px 0}h1{margin:6px 0 9px}hr,nav,#portraits,.row{margin:9px 0}footer{margin:7px 0}button,select{padding:8px}input[type=range]{margin:1px 0}}
+@media(max-width:940px){.top{display:none}.viewtools{top:12px}.viewtools button{font-size:12px;padding:6px 9px}}
+@media(max-width:740px){main{display:flex}aside{padding:16px 20px}section{height:46svh}.bottom button{padding:5px 10px;margin:1px}.bottom span{display:none}.bottom{bottom:1.5%}#portraits button{height:88px}}
+#bases{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#bases button{flex:1 0 29%;padding:9px 3px;font-size:13px}
+section.study{background:radial-gradient(ellipse at 48% 42%,#96938e 0%,#74716f 47%,#504f50 100%)}
+section.study .sigil{display:none}section.study:after{background:linear-gradient(transparent 87%,#201f2166)}
+section.study .top small{display:none}section.study .top h2{font-size:18px}
+section.study:before{content:"";position:absolute;left:29%;width:42%;bottom:12.7%;height:3%;background:radial-gradient(ellipse,#1815167a,transparent 68%);filter:blur(3px)}
+section.study.close:before{display:none}
+section.study .bottom button{padding:8px 12px}
+#sheet{margin:0;background:transparent;width:min(96vw,150vh);max-width:none;max-height:none;border:0;padding:0;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);color:white}
+#sheet::backdrop{background:#070a0dee}
+#sheet svg{display:block;width:100%}
+#sheet canvas{width:100%;height:auto;position:relative;cursor:default;display:block}
+#sheet header{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px}
+#sheet button{margin-left:6px}
+body:has(#sheet[open]){overflow:hidden}
+@media(max-width:740px){section.study .bottom button{padding:5px 7px;font-size:12px}#sheet small{font-size:10px;letter-spacing:1px}}
+</style>
+<main><aside><small>T E N &nbsp; F E　 /　 OCASO</small><h1>Forja del peregrino</h1>
+<div class="row"><input type="text" maxlength="20" id="name" placeholder="Nombre" aria-label="Nombre"><button id="random">Al azar</button></div>
+<select tabindex="-1" id="preset" aria-label="Arquetipo"><option>Forma personal</option><option>Vigía del alba</option><option>Heraldo de ceniza</option><option>Oráculo del ocaso</option></select>
+<div id="bases"><button id="sol">Aren · Sol</button><button id="luna">Nara · Luna</button><div style="flex-basis:100%"></div><button id="animeM">Anime · Hombre</button><button id="animeF">Anime · Mujer</button><div style="flex-basis:100%"></div><button id="male">Masculino</button><button id="female">Femenino</button><button id="fantasy">Fantasía</button></div><div id="portraits" aria-label="Arquetipos"></div><nav id="tabs"></nav><div id="fields"></div><hr>
+<footer><button id="undo">Deshacer</button><button id="reset">Restablecer</button></footer>
+<footer><button id="apply">Guardar</button><button id="export">Exportar</button><button id="open">Importar</button></footer>
+<input type="file" hidden id="file" accept=".json"><div id="msg" role="status">Los cambios son solo de apariencia.</div></aside>
+<section><div class="sigil"></div><canvas></canvas><div class="top"><small>✧　 SANTUARIO DEL OCASO　 ✧</small><h2 id="title"></h2></div>
+<div class="viewtools"><button id="compare" title="Mantén pulsado para ver el último guardado">◇ Comparar</button><button id="light" title="Cambiar iluminación">☼ Estudio</button></div><div class="bottom"><button id="left" aria-label="Girar izquierda">↶</button><button id="face">Rostro</button><button id="full">Cuerpo</button><button id="right" aria-label="Girar derecha">↷</button><button id="views">Ver lámina</button><br><span>Arrastra para girar　 ·　 Rueda para acercar</span></div></section></main><dialog id="sheet"><header><small>ESTUDIO DE PROPORCIONES</small><div><button id="downloadSheet">PNG</button><button id="exitSheet">Cerrar</button></div></header><canvas id="board" width="1800" height="1200"></canvas></dialog>
+<script>
+const $=s=>document.getElementById(s),canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2',{antialias:true});
+if(!gl){$('msg').textContent='Activa WebGL 2 para ver el modelo.';throw Error('WebGL2')}
+canvas.addEventListener('webglcontextlost',()=>{$('msg').textContent='Se perdió la vista 3D. Exporta los ajustes y vuelve a abrir el editor.'})
+let bytes=Uint8Array.from(atob('__DATA__'),x=>x.charCodeAt(0)),offset=0;
+function read(type,n=1){const a=new type(bytes.buffer,offset,n);offset+=a.byteLength;return a}
+const [N,M,K]=read(Uint32Array,3),base=Float32Array.from(read(Int16Array,N*3),n=>n*.0001),zones=read(Uint8Array,N),parts=read(Uint8Array,N),indices=read(Uint16Array,M)
+function word(){let n=new DataView(bytes.buffer).getUint32(offset,true);offset+=4;return n}
+const morphs=Array.from({length:K},()=>read(Int16Array,word()*4))
+const visibility=read(Uint8Array,N*4),fibers=read(Uint8Array,N*2)
+const studies=[null,...Array.from({length:2},()=>{let view=new DataView(bytes.buffer,offset,6*N);offset+=6*N;return Float32Array.from({length:N*3},(_,i)=>view.getInt16(i*2,true)*.0001)})]
+if(offset!==bytes.length)throw Error('Paquete de personaje incompatible')
+const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)
+const skin=['f1c8a6','d99e79','b57b55','955c3c','6d412f','492c24'],hair=['221b1b','51352c','89452d','bb925c','b6b4b1','554d62'],eyes=['729da8','789466','c68c37','59402c','a391be','e3d8b7'],fabric=['235958','773831','34465e','635070','747066','302c32']
+const presets=[
+[44,48,43,50,53,50,50,50,50,50,50,50,1,0,1,1,1,0,1],
+[66,46,58,46,38,50,75,44,54,68,47,76,1,1,3,0,2,1,0],
+[37,54,37,54,61,48,31,29,75,28,51,44,2,0,4,4,0,2,1],
+[36,48,33,48,59,60,45,42,61,34,57,30,3,0,2,2,1,3,1]]
+const limits=[...Array(12).fill(100),3,1,5,5,5,5,1]
+function valid(a){return a&&[undefined,0,1,2,3,4,5,6].includes(a.body)&&a.version===1&&typeof a.name==='string'&&a.name.length<=20&&Array.isArray(a.values)&&a.values.length===19&&a.values.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=limits[i])}
+function bodyValues(id){if(id===5)return [62,46,41,54,37,43,72,37,58,55,53,50,1,0,2,0,2,0,0];if(id===6)return [35,57,32,58,45,48,39,31,64,41,50,50,3,0,1,4,0,3,0];if(id===3)return [67,44,43,56,40,47,67,38,59,54,50,50,1,0,1,0,0,2,0];if(id===4)return [31,54,35,63,36,45,42,30,66,41,46,50,3,0,0,4,4,3,0];return [id===2?38:63,50,50,50,46,50,50,50,50,50,50,50,0,0,1,0,3,0,0]}
+let data={version:1,name:'Aren',body:5,values:bodyValues(5)},history=[],tab=1,angle=0,zoom=2.51,focus=.913,sheetView=false
+try{let saved=JSON.parse(localStorage.tenfe);if(valid(saved))data=saved}catch{}
+let lighting=0,reference=structuredClone(data),mixBase,mixTarget=1,mixWeight=[0,0],mini=false
+let program=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
+shader(gl.VERTEX_SHADER,`layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 col;
+layout(location=3) in vec3 rest;layout(location=4) in float zone;out float mat;
+layout(location=5) in vec4 visibility;layout(location=6) in vec2 strand;
+uniform int style;out float ambient;out vec2 fiber;
+uniform vec4 view;out vec3 normal;out vec3 color;out vec3 model;
+void main(){float c=cos(view.x),s=sin(view.x);mat3 m=mat3(c,0,-s,0,1,0,s,0,c);
+ambient=visibility[style];fiber=strand;vec3 q=m*p;gl_Position=vec4(q.x*view.y,(q.y-view.w)*view.z,-q.z,1.);normal=m*n;color=col;mat=zone;model=rest*100.;}`)
+shader(gl.FRAGMENT_SHADER,`precision highp float;in vec3 normal;in vec3 color;out vec4 frag;
+in float ambient;in vec2 fiber;uniform int lighting;
+float random2(vec2 p){vec3 v=fract(p.xyx*vec3(.1031,.11369,.13787));v+=dot(v,v.yzx+19.19);return fract((v.x+v.y)*v.z);}
+float softNoise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(random2(i),random2(i+vec2(1,0)),f.x),mix(random2(i+vec2(0,1)),random2(i+1.),f.x),f.y);
+}
+uniform int body;uniform int crop;uniform float clothTone;
+in float mat;in vec3 model;uniform vec3 cloth,skin;
+vec3 regalia(vec3 p,vec3 dye,vec3 baseColor,bool sun){
+ float x=abs(p.x),y=p.y;
+ vec3 gold=vec3(.99,.73,.35),dark=vec3(.125,.109,.165),ivory=vec3(.96,.89,.75);
+ if(y>155.)return baseColor;
+ float boot=y+.48*abs(x-12.);
+ if(boot<41.)return mix(dark*(1.4+.18*cos(y*.76)),gold,1.-smoothstep(.35,1.12,min(abs(boot-38.),min(abs(boot-34.)+.28,abs(y-8.)))));
+ if(x>30.&&y<122.){
+   float hand=y-.57*(x-38.);
+   if(hand<90.)return baseColor;
+   if(hand<115.)return mix(dark*1.48,gold,1.-smoothstep(.53,1.24,min(abs(hand-112.),min(abs(hand-93.),abs(hand-101.-3.*sin(p.z*.51))+.36))));
+   return dye;
+ }
+ if(y<87.)return dark;
+ float belt=y+(sun?-.16:.17)*p.x;
+ if(belt<106.&&belt>99.)return abs(belt-102.5)>2.65||x+abs(belt-102.5)<2.8?gold:dark;
+ if(y<101.)return abs(y-90.-.34*x)<.66?gold:dye*.8;
+ float neck=y-(sun?.55*x:.39*x);
+ float r=length(vec2(x,y-131.));
+ if(p.z>0.&&r<5.2){
+   if(sun)return r<1.85||abs(r-3.8)<.53?gold:dark;
+   return length(vec2(p.x+1.4,y-132.))>3.45&&r<4.6?ivory:dark;
+ }
+ if(abs(neck-134.)<.83||abs(neck-131.)<.32||abs(y-153.)<.63)return gold;
+ if(neck>134.)return sun?vec3(.58,.16,.12):ivory;
+ if(abs(x-1.8)<.34||abs(x-.46*(y-106.))<.34)return gold;
+ return dye*(.89+.11*cos(.5*x));
+}
+vec3 studyColor(){
+ float x=abs(model.x),y=model.y,z=model.z;
+ float grain=softNoise(model.xy*20.+model.zy*3.7);
+ float variation=softNoise(model.xy*1.6+model.zy*.87);
+ float pores=(grain-.5)*.048+(variation-.5)*.028;
+ float front=smoothstep(-3.,6.,z);
+ vec3 tone=mix(skin,vec3(dot(skin,vec3(.29,.58,.13))),.355)*vec3(.91,.925,.94);
+ if(mat>=128.){
+   float id=mat-128.;
+   if(id<.5)return tone;
+   if(abs(id-5.)<.4)return mix(color,tone,.48);
+   if(abs(id-2.)<.4)return color*.91;
+   return color;
+ }
+ if(y>165.&&crop==0){
+   float hairline=mix(166.7,179.25,smoothstep(-4.,7.85,z));
+   hairline+=-.26*cos(x*.58)+.18*sin(x*.83)+.27*variation;
+   hairline+=smoothstep(5.6,7.7,x)*max(0.,1.-abs(z-1.5)/4.)*2.;
+   if(body==2)hairline+=.27*sin(model.x*2.)-.52+.19*sin(model.x*4.+z);
+   float t=smoothstep(hairline-.67,hairline+.17,y+.56*grain);
+   float hairs=softNoise(vec2(atan(model.z,model.x)*180.,model.y*4.));
+   return mix(tone+pores,mix(color,vec3(.12,.092,.078),.14)*(.74+.73*grain+.44*hairs),t);
+ }
+ float neck=mix(148.5,143.8,front)+.047*x*x;
+ float strap=16.4+.078*pow(max(0.,144.-y),1.78);
+ bool arm=x>min(21.4,strap)&&y>120.||x>26.;
+ if(arm||y>neck||y<76.3+.055*x){
+   float joints=exp(-pow(abs(y-51.)/5.,2.))+.7*exp(-pow(abs(y-119.)/4.,2.));
+   return tone*(1.-joints*vec3(.035,.09,.092))+pores;
+ }
+ float hem=102.+.41*sin(.5*x)+.65*cos(z*.35);
+ bool shirt=y>=hem;
+ float weave=sin(model.x*38.+2.*sin(model.y*.22))*sin(y*34.);
+ vec3 fabric=mix(vec3(.236,.222,.218),cloth,clothTone);
+ float seam=shirt?min(min(abs(y-hem-1.),abs(y-neck+.98)),abs(x-strap+1.)):abs(y-77.6-.055*x);
+ float fold=sin(y*1.27+x*.29+.56*cos(.34*x))*exp(-pow(abs(y-110.)/9.,2.));
+ float wrinkles=shirt?.067*fold:.05*sin(x*1.63+y*.4)*(1.-smoothstep(82.,101.,y));
+ vec3 result=fabric*(.87+.19*grain+.15*(variation-.5)+.04*weave+wrinkles);
+ if(!shirt)result*=.86-.21*exp(-abs(y-hem)*.75);
+ result*=1.-.24*exp(-seam*5.)+.17*exp(-abs(seam-.24)*7.);
+ return result;
+}
+vec3 outfit(){
+ if(body!=0)return studyColor();
+ float x=abs(model.x),y=model.y;vec3 gold=vec3(.81,.59,.29),leather=vec3(.255,.16,.115);
+ if(mat>=128.||y>156.)return color;
+ if(y>152.+min(x*.45,5.))return skin;
+ vec3 indigo=cloth*vec3(.48,.53,.58);
+ float aa=clamp(fwidth(model.x)*.52,.035,.32);
+ float edge=y-137.-x*.53;
+ float motif=abs(length(vec2(x,y-130.))-4.);
+ float seam=min(x,abs(x-1.55));
+ float fold=.89+.075*cos(x*.53+y*.06)+.027*cos(x*1.6);
+ float weave=.96+.06*softNoise(model.xy*6.);
+ float glint=.8+.17*cos(x*.64-y*.1)+.14*weave;
+ gold*=glint;
+ float u=y-(x-38.)*.59;
+ if(x>31.&&u<115.){
+  if(u<89.)return skin;
+  if(u<90.5||u>113.5||abs(u-92.)<.34||abs(u-111.8)<.36)return gold;
+  return leather*(.68+.19*cos(u*1.1)+.06*weave);
+ }
+ if(y<38.){
+  float h=y+abs(x-12.)*.51;
+  if(abs(h-36.)<.92||abs(h-33.8)<.35||abs(y-8.)<.41)return gold;
+  return leather*(.83+.11*cos(x*.8))*weave;
+ }
+ if(y<91.)return vec3(.17,.166,.196)*fold;
+ if(y<93.||abs(y-103.)<.65||abs(y-109.)<.65)return gold;
+ if(y>103.&&y<109.){
+  if(x<3.5)return (x>2.6||abs(y-106.)>2.05||x+abs(y-106.)<1.72)?gold:indigo;
+  return leather*(.71+.1*cos(y*1.3));
+ }
+ float diag=abs(y-113.-x*.92);
+ vec3 panel=mix(cloth,indigo,smoothstep(7.,9.,x));
+ if(y>117.&&x<24.){
+  if(edge>0.)panel=indigo;
+  float piping=min(abs(edge)-.51,abs(edge+2.1)-.3);
+  if(abs(y-130.)<6.)piping=min(piping,abs(x-.36*abs(y-130.))-.32);
+  if(motif<.52)piping=min(piping,motif-.35);
+  if(piping<aa)return mix(gold,panel,smoothstep(-aa,aa,piping));
+ }
+ if(x>23.&&y>123.){
+   float band=y-.59*(x-26.);
+   if(band>127.)return abs(band-128.)<.75||abs(band-130.)<.32?gold:indigo*fold;
+ }
+ if(y<127.&&diag<.42)return gold*.82;
+ if(y<109.&&abs(y-97.-1.3*cos(x*.48))<.44)return gold;
+ return mix(gold,panel*fold*weave,smoothstep(.32-aa,.32+aa,seam));
+}
+void main(){vec3 n=normalize(normal);vec3 L=normalize(lighting==1?vec3(.9,.33,.59):lighting==2?vec3(.06,.56,.97):vec3(-.78,.74,.81));
+float key=smoothstep(-.36,1.,dot(n,L));
+float ao=clamp(ambient,0.,1.);
+float edge=pow(max(0.,1.-abs(n.z)),2.35);
+float rim=edge*max(0.,dot(n,normalize(vec3(1.,.65,-.44))));
+float spec=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),38.);
+vec3 c=outfit();
+float id=mod(mat,128.);
+bool face=mat<.5&&model.y>151.&&model.z>3.;
+bool hair=abs(id-1.)<.3&&mat>127.;
+bool metal=mat>127.&&(abs(id-8.)<.3||abs(id-10.)<.3);
+if(body==0&&face){
+ vec2 p=vec2(abs(model.x),model.y);
+ float blush=exp(-dot((p-vec2(4.45,171.55))/vec2(2.8,1.4),(p-vec2(4.45,171.55))/vec2(2.8,1.4)));
+ float eye=length((p-vec2(3.38,174.14))/vec2(2.12,1.1));
+ c*=mix(vec3(1.),vec3(1.035,.89,.91),blush)*mix(vec3(.64,.52,.55),vec3(1.),smoothstep(0.,1.3,eye));
+ c*=.84+.16*smoothstep(160.,164.,p.y);
+}
+vec3 fill=lighting==2?vec3(.62,.64,.68):vec3(.36,.407,.49);
+vec3 keyColor=lighting==1?vec3(1.,.61,.29):lighting==2?vec3(.52,.5,.49):vec3(.85,.736,.62);
+vec3 line=lighting==1?vec3(.62,.82,1.):vec3(1.,.67,.37);
+vec3 shade=c*(fill+keyColor*key);
+if(face){
+ float detail=softNoise(model.xy*16.)-.5;
+ vec2 cheek=vec2(abs(model.x)-4.,model.y-171.8);
+ float freckles=pow(softNoise(model.xy*4.2),10.)*exp(-dot(cheek,cheek)*.2);
+ shade*=1.+.044*detail-.25*freckles;
+ shade+=vec3(.073,.022,.012)*(1.-key)*smoothstep(-.48,.48,dot(n,L));
+ shade+=spec*vec3(.105,.084,.07);
+}
+if(hair){
+ float t=fiber.y;
+ float u=t>.001?fiber.x+.013*sin(t*13.+fiber.x*11.):atan(model.z,model.x)*1.3;
+ float streak=softNoise(vec2(u*66.,t*2.));
+ float grain=softNoise(vec2(u*165.,t*3.));
+ float strand=sin(u*103.+streak*1.6);
+ float root=t>.001?smoothstep(0.,.5,t):.42;
+ shade*=.66+.21*root+.28*streak+.16*grain+.075*strand;
+ float lobe=pow(max(0.,1.-abs(n.y-.45+.1*streak+.07*strand)),5.);
+ shade+=mix(vec3(.74,.62,.55),c,.55)*(.31*lobe+.19*spec)*(.18+.82*key)*(.37+streak);
+}
+if(metal){
+ float band=pow(abs(dot(n,normalize(vec3(.24,.88,.61)))),7.);
+ shade=c*(.55+.38*key+band*.82)+vec3(1.,.8,.43)*(.94*spec+rim+.08);
+}
+if(mat>127.&&abs(id-3.)<.3&&model.y>170.){
+ vec2 iris=(vec2(abs(model.x),model.y)-vec2(3.32,173.845))*vec2(1.8,1.96);
+ float radial=length(iris);
+ float rays=softNoise(vec2(atan(iris.y,iris.x)*18.,radial*2.));
+ shade=c*(.95+.48*rays-.39*iris.y)*(1.-.55*smoothstep(.76,1.,radial));
+ shade+=vec3(.18,.12,.045)*exp(-pow(abs(radial-.6)*8.,2.));
+}
+if(mat>127.&&abs(id-11.)<.3)shade=vec3(1.);
+if(mat>127.&&abs(id-6.)<.3)shade*=.68+.06*cos(model.x*3.6)+.07*softNoise(model.xy*12.);
+if(mat>127.&&abs(id-5.)<.3)shade=mix(shade,skin*.85,.18)+spec*.115;
+shade*=mix(vec3(.43,.35,.33),vec3(1.),pow(ao,.72));
+shade+=line*rim*.85+vec3(.47,.66,1.)*edge*(lighting==2?.08:.15);
+if(body!=0){
+ float idLight=lighting==1?.86:1.;
+ vec3 keyDir=normalize(lighting==1?vec3(.8,.45,.58):lighting==2?vec3(.05,.4,1.):vec3(-.46,.85,.59));
+ float k=max(0.,.23+.77*dot(n,keyDir));
+ float bounce=.12*max(0.,dot(n,normalize(vec3(1.,.2,.6))));
+ float floorFade=.72+.28*smoothstep(.15,6.,model.y);
+ vec3 lit=c*(vec3(.42,.43,.46)+bounce+k*vec3(.75,.71,.66)*idLight);
+ if(lighting==1)lit*=vec3(1.22,.98,.79);
+ lit+=vec3(.105,.099,.092)*edge+.049*spec;
+ if(mat>127.&&id>1.5&&id<5.5)lit=mix(lit,shade,.44);
+ if(face){
+   vec2 q=vec2(abs(model.x),model.y);
+   float socket=length((q-vec2(3.45,174.2))/vec2(2.36,1.3));
+   lit*=mix(vec3(.57,.47,.44),vec3(1.),smoothstep(.1,1.38,socket));
+   float lip=length((q-vec2(.0,166.05))/vec2(2.14,.67));
+   lit*=.85+.15*smoothstep(0.,1.,lip);
+   lit*=1.-.21*exp(-pow(abs(q.y-160.6)*.54,2.));
+ }
+ if(mat>127.&&abs(id-1.)<.4&&model.y>174.)lit=mix(lit,skin*.48,.38);
+ if(mat>127.&&abs(id-4.)<.4&&abs(model.x)>1.&&model.y>173.)lit=mix(lit,skin*.43,.29);
+ if(mat>127.&&abs(id)<.4&&model.y>168.&&abs(model.x)>7.4){
+    vec2 ear=vec2((abs(model.x)-8.05)*1.83,(model.y-172.)*.72);
+    lit*=1.-.38*exp(-dot(ear,ear));
+ }
+ shade=lit*mix(.43,1.,ao)*floorFade;
+}
+if(body>=3){
+ float light=dot(n,normalize(lighting==1?vec3(.8,.55,.45):lighting==2?vec3(.05,.3,1.):vec3(-.52,.8,.65)));
+ float band=.27*smoothstep(.04,.09,light)+.1*smoothstep(.58,.63,light);
+ vec3 ink=c;
+ if(mat<127.&&model.y>76.3+.055*abs(model.x)&&model.y<mix(148.5,143.8,smoothstep(-3.,6.,model.z))+.047*model.x*model.x&&abs(model.x)<(model.y<120.?26.:min(21.4,16.4+.078*pow(max(0.,144.-model.y),1.78)))){
+   float hem=model.y-102.;
+   ink=cloth*(hem<0.?.49:1.1);
+   if(abs(hem)<.55||abs(model.y-77.8-.055*abs(model.x))<.32)ink=vec3(.99,.74,.37);
+ }
+ if(body>=5&&(mat<127.||model.y<10.))ink=regalia(model,cloth,ink,body==5);
+ if(face&&model.y<178.)ink=mix(ink,skin,.72);
+ if(mat>127.&&abs(id-2.)<.4)ink=vec3(1.,.96,.94);
+ if(mat>127.&&abs(id-3.)<.4)ink=color*1.35;
+ shade=ink*(vec3(.68,.59,.69)+band)*(.82+.18*ao);
+ if(face&&model.y<178.){
+   float blush=exp(-dot((vec2(abs(model.x),model.y)-vec2(4.2,171.6))/vec2(2.,1.),(vec2(abs(model.x),model.y)-vec2(4.2,171.6))/vec2(2.,1.)));
+   shade=mix(shade,skin*vec3(1.04,.97,.98),.64)-blush*vec3(0.,.09,.05);
+ }
+ if(mat>127.&&abs(id-1.)<.4)shade+=vec3(.14,.14,.19)*smoothstep(.87,.98,cos(model.y*.61+model.x*.14))*max(0.,n.z);
+ if(mat>127.&&abs(id-11.)<.4)shade=vec3(1.);
+ shade=mix(shade,vec3(.105,.075,.14),1.-smoothstep(.03,.18,abs(n.z)));
+}
+frag=vec4(shade,1.);}`)
+gl.linkProgram(program);gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
+const uni=gl.getUniformLocation(program,'view'),buffers=[0,1,2].map(i=>{let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);return b})
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,3,gl.FLOAT,false,0,0);gl.bufferData(gl.ARRAY_BUFFER,base,gl.STATIC_DRAW)
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,1,gl.UNSIGNED_BYTE,false,0,0);gl.bufferData(gl.ARRAY_BUFFER,zones,gl.STATIC_DRAW)
+for(const [loc,n,source] of [[5,4,visibility],[6,2,fibers]]){
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.UNSIGNED_BYTE,true,0,0);gl.bufferData(gl.ARRAY_BUFFER,source,gl.STATIC_DRAW)
+}
+let count=0
+function draw(){
+ let ratio=Math.min(devicePixelRatio,2),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
+ if(mini){w=256;h=256}
+ if(sheetView){w=860;h=1820}
+ const body=data.body||0;
+ gl.uniform1i(gl.getUniformLocation(program,'body'),body)
+ gl.uniform1i(gl.getUniformLocation(program,'crop'),data.values[12])
+ gl.uniform1f(gl.getUniformLocation(program,'clothTone'),data.values[17]===0?0:.56)
+ if(!sheetView&&!mini){canvas.parentElement.classList.toggle('study',!!body);canvas.parentElement.classList.toggle('close',zoom<2)}
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.uniform1i(gl.getUniformLocation(program,'lighting'),lighting)
+ gl.uniform1i(gl.getUniformLocation(program,'style'),data.values[12])
+ gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ let scale=sheetView?2/1.966:Math.min(2/zoom,2*w/h/(zoom>1?(body?1.03:1.49):.38))
+ let eye=body?(focus-.042*Math.max(0,1-(zoom-.498)/2))*(body%2===0?.936:1):focus
+ gl.uniform4f(uni,angle,scale*h/w,scale,sheetView?.961:eye*(1+(data.values[11]-50)*.00094)+zoom*.007+(zoom<.6&&data.values[12]===2?.032:0))
+ gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
+}
+function sculpt(data){
+ let a=data.values,p=base.slice()
+ if(data.body){let shift=studies[data.body%2?1:2];for(let i=0;i<p.length;i++)p[i]+=shift[i]}
+ morphs.forEach((d,k)=>{let s=(a[k]-50)*.000002;for(let i=0;i<d.length;i+=4){let j=(d[i]&65535)*3;p[j]+=d[i+1]*s;p[j+1]+=d[i+2]*s;p[j+2]+=d[i+3]*s}})
+ // Warp the complete head with its attached features in rest space.
+ if(data.body>=3)for(let i=0;i<p.length;i+=3){
+   let x=base[i]*100,y=base[i+1]*100,z=base[i+2]*100
+   if(data.body>=5){
+     let cuff=Math.exp(-(((y+.48*Math.abs(Math.abs(x)-12)-37)/3)**2))
+     p[i]+=Math.sign(x)*(Math.abs(x)-12)*.0014*cuff
+     p[i+2]*=1+.16*cuff+.13*Math.exp(-(((y-152)/3)**2))
+   }
+   if(y<151)continue
+   let h=Math.min(1,(y-151)/11),eye=Math.exp(-(((Math.abs(x)-3.45)/2.8)**2+((y-174.2)/2.1)**2))*Math.max(0,Math.min(1,z/5))
+   let jaw=Math.exp(-(((y-165)/4.7)**2)),nose=Math.exp(-((x/1.8)**2+((y-169.6)/2.6)**2))
+   let center=data.body%2?1.685:1.577
+   p[i]+=eye*(x-Math.sign(x)*3.32)*.0027;p[i]*=1+h*(.147-jaw*(data.body%2?.137:.128))
+   p[i+1]+=(p[i+1]-center)*h*.082+eye*(y-173.84)*.010
+   p[i+2]=p[i+2]*(1+.09*h)-nose*.013*Math.max(0,Math.min(1,z/6))
+ }
+ return p
+}
+function rebuild(){
+ let a=data.values,p=sculpt(data),norm=new Float32Array(3*N),colors=new Float32Array(3*N)
+ let palette=[skin[a[14]],hair[a[15]],'bfae9f',eyes[a[16]],'21191a','ac605b',fabric[a[17]],'493329','cb994b','302f32','f7c46b','ffffff'].map(rgb)
+ gl.uniform3fv(gl.getUniformLocation(program,'cloth'),palette[6]);gl.uniform3fv(gl.getUniformLocation(program,'skin'),palette[0])
+ for(let i=0;i<N;i++)colors.set(palette[data.body&&data.values[12]===0&&base[3*i+1]>1.65&&zones[i]===0?1:zones[i]&127],3*i)
+ let idx=new Uint16Array(M);count=0
+ for(let i=0;i<M;i+=3){
+ let t=parts[indices[i]];if(data.body>=5&&t===7&&base[indices[i]*3+1]<.1)continue;if(t&&(t===6?!!data.body:t===7?!data.body:t===4?!a[13]:t===5?!a[18]:a[12]!==t))continue
+ let u=indices[i]*3,v=indices[i+1]*3,w=indices[i+2]*3
+ let x=p[v]-p[u],y=p[v+1]-p[u+1],z=p[v+2]-p[u+2],X=p[w]-p[u],Y=p[w+1]-p[u+1],Z=p[w+2]-p[u+2]
+ let nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;for(let k=i;k<i+3;k++){let j=indices[k]*3;norm[j]+=nx;norm[j+1]+=ny;norm[j+2]+=nz;idx[count++]=indices[k]}
+ }
+ ;[p,norm,colors].forEach((arr,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW)})
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx.subarray(0,count),gl.DYNAMIC_DRAW);draw()
+}
+function selectCard(n){
+ $('preset').selectedIndex=n
+ Array.from($('portraits').children).forEach((b,j)=>{b.classList.toggle('active',j+1===n);b.setAttribute('aria-pressed',j+1===n?'true':'false')})
+}
+function snapshot(){history.push(JSON.stringify(data));if(history.length>64)history.shift();$('msg').textContent='Cambios sin guardar';selectCard(0)}
+function show(face){zoom=face?.498:(data.body?2.51:2.72);focus=face?1.708:(data.body?.913:.94);draw()}
+function button(parent,label,click,active){let b=document.createElement('button');b.textContent=label;b.onclick=click;b.classList.toggle('active',!!active);parent.append(b);return b}
+const names=['Mandíbula','Pómulos','Nariz','Separación de ojos','Altura de cejas','Ancho de boca','Hombros','Cintura','Piernas','Corpulencia','Cabeza','Estatura','Peinado','Barba','Piel','Cabello','Iris','Túnica','Marcas de oro']
+function decorate(r){r.style.setProperty('--pos',r.value+'%')}
+function mixPanel(){
+ const f=$('fields'),p=document.createElement('p')
+ p.textContent='Acerca las proporciones a otro arquetipo sin cambiar el cabello, la ropa ni los colores.'
+ f.append(p)
+ const dest=document.createElement('select')
+ dest.setAttribute('aria-label','Arquetipo para mezclar')
+ for(let i=1;i<=3;i++)dest.add(new Option($('preset').options[i].text,i))
+ dest.value=mixTarget
+ dest.onchange=()=>{mixTarget=+dest.value;mixBase=data.values.slice();mixWeight=[0,0];ui()}
+ f.append(dest)
+ ;['Mezcla de rostro','Mezcla de cuerpo'].forEach((s,j)=>{
+  const l=document.createElement('label'),r=document.createElement('input'),o=document.createElement('output')
+  l.textContent=s;r.type='range';r.setAttribute('aria-label',s);r.value=mixWeight[j];o.textContent=r.value+' %';decorate(r)
+  r.onpointerdown=snapshot;r.onkeydown=snapshot
+  r.oninput=()=>{if(j===1&&zoom<1)show(false);if(j===0&&zoom>=1)show(true);mixWeight[j]=+r.value;o.textContent=r.value+' %';decorate(r)
+    for(let k=6*j;k<6*j+6;k++)data.values[k]=Math.round(mixBase[k]+(presets[mixTarget][k]-mixBase[k])*r.value/100)
+    rebuild()
+  }
+  l.append(o,r);f.append(l)
+ })
+}
+function ui(){
+ for(let [i,id] of ['fantasy','male','female','animeM','animeF','sol','luna'].entries())$(id).classList.toggle('active',(data.body||0)===i)
+ $('portraits').hidden=!!data.body;$('portraits').style.display=data.body?'none':'flex'
+ names[17]=data.body?'Ropa':'Túnica'
+ $('name').value=data.name;$('title').textContent=data.name;$('tabs').replaceChildren();$('fields').replaceChildren()
+ ;['Rostro','Cuerpo','Cabello','Colores','Mezcla'].forEach((s,i)=>button($('tabs'),s,()=>{tab=i;show(i!==1);ui()},tab===i))
+ if(tab===4){mixBase=data.values.slice();mixWeight=[0,0];mixPanel();rebuild();return}
+ for(let i of [[0,1,2,3,4,5],[6,7,8,9,10,11],[12,13,18,15],[14,16,17]][tab]){
+ let l=document.createElement('label');$('fields').append(l);l.textContent=i===12&&data.body?'Pelo':names[i]
+ if(i<12){let o=document.createElement('output');o.textContent=data.values[i];l.append(o);let range=document.createElement('input');range.type='range';range.value=data.values[i];decorate(range);range.setAttribute('aria-label',names[i]);range.onpointerdown=snapshot;range.onkeydown=snapshot;range.oninput=()=>{decorate(range);o.textContent=range.value;data.values[i]=+range.value;rebuild()};l.append(range)}
+ else if(i>=14&&i<=17){let row=document.createElement('div');row.className='swatches';l.append(row);[skin,hair,eyes,fabric][i-14].forEach((c,j)=>{let b=button(row,'',()=>{snapshot();data.values[i]=j;ui()},j===data.values[i]);b.style.background='#'+(i===17&&data.body&&j===0?'3d3937':c);b.setAttribute('aria-label',names[i]+' '+(j+1))})}
+ else{let sel=document.createElement('select');(i===12?[data.body?'Corto':'Rapado','Mechones','Recogido','Melena']:['Sin aplicar','Aplicar']).forEach(s=>sel.add(new Option(s)));sel.selectedIndex=data.values[i];sel.onchange=()=>{snapshot();data.values[i]=sel.selectedIndex;rebuild()};l.append(sel)}
+ }
+ rebuild()
+}
+function matchView(){
+ tab=data.body?1:0;angle=data.body?0:-.27;show(!data.body)
+}
+let editingName=false;$('name').onblur=()=>editingName=false;$('name').oninput=e=>{if(!editingName)snapshot();editingName=true;$('title').textContent=data.name=e.target.value}
+for(let [id,key] of ['fantasy','male','female','animeM','animeF','sol','luna'].entries())$(key).onclick=()=>{
+ if((data.body||0)===id)return
+ snapshot()
+ // Swap complete base presets only on first entry, then preserve each edited look.
+ 
+ looks[data.body||0]=data.values.slice()
+ if(['Aren','Nara','Peregrino'].includes(data.name))data.name=id===5?'Aren':id===6?'Nara':'Peregrino'
+ data.body=id;data.values=looks[id]?.slice()||(id?bodyValues(id):presets[0].slice())
+ tab=id?1:0;angle=id?0:-.27;show(!id);ui()
+}
+const looks={}
+$('preset').onchange=e=>{let i=e.target.selectedIndex;if(i){snapshot();data.values=presets[i].slice();ui();selectCard(i)}}
+$('random').onclick=()=>{snapshot();data.values=limits.map(n=>Math.floor(Math.random()*(n+1)));ui()}
+$('reset').onclick=()=>{snapshot();data.values=data.body?bodyValues(data.body):presets[0].slice();ui()}
+$('undo').onclick=()=>{if(history.length){const old=data.body;data=JSON.parse(history.pop());if(old!==data.body)matchView();selectCard(0);ui();$('msg').textContent='Cambio deshecho'}}
+$('apply').onclick=()=>{try{localStorage.tenfe=JSON.stringify(data);reference=structuredClone(data);$('msg').textContent='Guardado en este navegador.'}catch{$('msg').textContent='Usa Exportar para conservar el personaje.'}}
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='TenFe-personaje.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);$('msg').textContent='En Unity usa Importar desde la pausa.'}
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f||f.size>4096)throw Error();let a=JSON.parse(await f.text());if(!valid(a))throw Error();snapshot();data=a;matchView();ui()}catch{$('msg').textContent='Archivo de apariencia no válido.'}e.target.value=''}
+$('left').onclick=()=>{angle-=Math.PI/4;draw()};$('right').onclick=()=>{angle+=Math.PI/4;draw()}
+$('face').onclick=()=>show(true);$('full').onclick=()=>show(false)
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){angle+=e.movementX*.012;draw()}}
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.28,Math.min(2.72,zoom*Math.exp(e.deltaY*.001)));focus=1.708-.768*Math.max(0,(zoom-.498)/2.222);draw()}
+function buildCards(){
+ const original=data,rotation=angle,oldZoom=zoom
+ mini=true;zoom=.43
+ for(let i=1;i<=3;i++){
+  data={values:presets[i]};angle=i===2?.17:-.28;rebuild()
+  const b=button($('portraits'),'',()=>{$('preset').selectedIndex=i;$('preset').dispatchEvent(new Event('change'))})
+  const img=document.createElement('img'),span=document.createElement('span')
+  img.src=canvas.toDataURL();img.alt='';span.textContent=$('preset').options[i].text.split(' ')[0]
+  b.title=$('preset').options[i].text;b.append(img,span)
+ }
+ data=original;angle=rotation;mini=false;zoom=oldZoom
+}
+$('light').onclick=()=>{lighting=(lighting+1)%3;$('light').textContent=['☼ Estudio','☼ Ocaso','☼ Día'][lighting];canvas.parentElement.dataset.scene=lighting;draw()}
+const compare=$('compare')
+function before(active){
+ compare.classList.toggle('active',active)
+ compare.textContent=active?'◆ Anterior':'◇ Comparar'
+ const original=data
+ try{if(active)data=reference;rebuild()}finally{data=original}
+}
+compare.onpointerdown=e=>{compare.setPointerCapture(e.pointerId);before(true)}
+compare.onlostpointercapture=()=>before(false)
+compare.onkeydown=e=>{if(!e.repeat&&[' ','Enter'].includes(e.key))before(true)}
+compare.onkeyup=compare.onblur=()=>before(false)
+function sheet(){
+ const board=$('board'),ctx=board.getContext('2d')
+ const original=data,rotation=angle,previous=lighting
+ const bg=ctx.createRadialGradient(900,430,20,900,540,1230)
+ bg.addColorStop(0,'#807e7b');bg.addColorStop(1,'#514f4f')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1800,1200)
+ sheetView=true;lighting=0
+ try{
+  for(let id of (original.body>=5?[5,6]:original.body>=3?[3,4]:[1,2])){
+   data={body:id,values:original.body===id?original.values:looks[id]||bodyValues(id)}
+   angle=0;rebuild()
+   function place(x,y,h,turn){
+     angle=turn;draw()
+     let w=h*860/1820
+     let shadow=ctx.createRadialGradient(0,0,0,0,0,w*.36)
+     shadow.addColorStop(0,'#120f0c8c');shadow.addColorStop(1,'#17140e00')
+     ctx.save();ctx.translate(x,y+h*.986);ctx.scale(1,.082);ctx.fillStyle=shadow;ctx.fillRect(-w,-w,w*2,w*2);ctx.restore()
+     ctx.drawImage(canvas,x-w/2,y,w,h)
+   }
+   place(id%2===1?290:876,-10,1220,0)
+   place(1310,id%2===1?0:595,591,-Math.PI/2)
+   place(1625,id%2===1?0:595,591,Math.PI)
+  }
+ }finally{data=original;angle=rotation;lighting=previous;sheetView=false;rebuild()}
+ $('sheet').showModal()
+}
+$('views').onclick=sheet;$('exitSheet').onclick=()=>$('sheet').close()
+$('downloadSheet').onclick=()=>{let a=document.createElement('a');a.href=$('board').toDataURL();a.download='TenFe-bases.png';a.click()}
+window.onresize=draw;buildCards();if(!data.body){tab=0;angle=-.27;show(true)}ui()
+</script></html>
+
